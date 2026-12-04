@@ -202,9 +202,9 @@
       '<footer class="site-footer">' +
       '  <div class="container">' +
       '    <div class="disclaimer-banner" role="note">' +
-      "      <h3>Important Legal &amp; Non-Cryptocurrency Disclaimer</h3>" +
+      "      <h3>Important Legal &amp; Non-Cryptocurrency Disclaimer (Kh&ocirc;ng ph&#7843;i Coin / Crypto)</h3>" +
       "      <p>" +
-      "        <strong>UnitMesh is NOT a cryptocurrency, coin, blockchain, token offering, bank, or licensed financial service.</strong> It is strictly open-source double-entry virtual accounting software provided &ldquo;AS IS&rdquo; under the MIT License for education, gaming economies, SaaS credits, loyalty points, and developer testing. All balances (<strong>UnitMesh HTS</strong>, <code>UMC</code>, <code>UMX</code>, <code>UMP</code>, <code>UMT</code>, and custom units) are closed-loop relational-database records with <strong>zero real-world monetary value</strong> &mdash; they cannot be bought, sold, traded, or redeemed for real money or crypto assets." +
+      "        <strong>UnitMesh is NOT a cryptocurrency, coin, blockchain, token offering, bank, or licensed financial service.</strong> It is strictly open-source double-entry virtual accounting software provided &ldquo;AS IS&rdquo; under the MIT License for education, gaming economies, SaaS credits, loyalty points, and developer testing. All balances (<strong>UnitMesh HTS</strong>, <code>UMC</code>, <code>UMX</code>, <code>UMP</code>, <code>UMT</code>, and custom units) are closed-loop relational-database records with <strong>zero real-world monetary value</strong> &mdash; they cannot be bought, sold, traded, or redeemed for real money or crypto assets. <a href=\"https://github.com/unitmesh/.github/blob/main/DISCLAIMER.md\" target=\"_blank\" rel=\"noopener noreferrer\">Read full bilingual Legal Disclaimer (EN/VI) &nearr;</a>" +
       "      </p>" +
       "    </div>" +
       '    <div class="footer-grid">' +
