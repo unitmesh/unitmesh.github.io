@@ -890,10 +890,10 @@
       admin: false,
       response: okEnv([
         { code: "HTS", name: "UnitMesh HTS", symbol: "HTS", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: true, rateToBase: "1.000000" },
-        { code: "UMC", name: "UnitMesh Coin", symbol: "UMC", decimalPlaces: 6, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "10.000000" },
+        { code: "UMC", name: "UnitMesh Core Unit", symbol: "UMC", decimalPlaces: 6, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "10.000000" },
         { code: "UMX", name: "UnitMesh Credit", symbol: "UMX", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "1.000000" },
         { code: "UMP", name: "UnitMesh Point", symbol: "UMP", decimalPlaces: 0, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "0.010000" },
-        { code: "UMT", name: "UnitMesh Token", symbol: "UMT", decimalPlaces: 4, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "2.500000" },
+        { code: "UMT", name: "UnitMesh Utility Unit", symbol: "UMT", decimalPlaces: 4, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "2.500000" },
       ]),
     },
     {

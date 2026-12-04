@@ -202,9 +202,9 @@
       '<footer class="site-footer">' +
       '  <div class="container">' +
       '    <div class="disclaimer-banner" role="note">' +
-      "      <h3>Important Virtual Units Disclaimer — UnitMesh HTS (H&#7895; Tr&#7907; S&#7889;)</h3>" +
+      "      <h3>Important Legal &amp; Non-Cryptocurrency Disclaimer</h3>" +
       "      <p>" +
-      "        UnitMesh does <strong>not</strong> issue, custody, or settle real-world fiat currencies. All balances, system virtual units (<strong>HTS</strong> — H&#7895; Tr&#7907; S&#7889;, <code>UMC</code>, <code>UMX</code>, <code>UMP</code>, <code>UMT</code>), custom user-defined currencies, minting operations, conversions, and transfers represent <strong>non-redeemable virtual units only</strong>. They have no real-world monetary value, cannot be redeemed for real money, and do not represent claims against real assets." +
+      "        <strong>UnitMesh is NOT a cryptocurrency, coin, blockchain, token offering, bank, or licensed financial service.</strong> It is strictly open-source double-entry virtual accounting software provided &ldquo;AS IS&rdquo; under the MIT License for education, gaming economies, SaaS credits, loyalty points, and developer testing. All balances (<strong>UnitMesh HTS</strong>, <code>UMC</code>, <code>UMX</code>, <code>UMP</code>, <code>UMT</code>, and custom units) are closed-loop relational-database records with <strong>zero real-world monetary value</strong> &mdash; they cannot be bought, sold, traded, or redeemed for real money or crypto assets." +
       "      </p>" +
       "    </div>" +
       '    <div class="footer-grid">' +
@@ -247,7 +247,7 @@
       "    </div>" +
       '    <div class="footer-bottom">' +
       '      <span>&copy; 2026 UnitMesh Contributors &bull; Released under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.</span>' +
-      '      <span class="mono">Contract v1.0.0 &bull; Base Unit: HTS (H&#7895; Tr&#7907; S&#7889;) &bull; Java 21 &bull; MySQL 8</span>' +
+      '      <span class="mono">Contract v1.0.0 &bull; Base Unit: HTS &bull; Java 21 &bull; MySQL 8</span>' +
       "    </div>" +
       "  </div>" +
       "</footer>";
