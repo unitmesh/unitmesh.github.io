@@ -1,16 +1,21 @@
 # UnitMesh Documentation Portal (`unitmesh.github.io`)
 
-Official website and interactive developer documentation portal for **UnitMesh** — Global Virtual Banking & Open Payment Infrastructure, published at **[https://unitmesh.github.io](https://unitmesh.github.io)**.
+Official website, centralized OpenAPI 3.0.1 hub, and service documentation portal for **UnitMesh** — Global Virtual Banking & Open Payment Infrastructure, published at **[https://unitmesh.github.io](https://unitmesh.github.io)**.
 
-## Features
+## Unified Multi-Page Architecture
 
-- **Zero-Build Static Architecture**: Plain HTML5, CSS3, and ES2022 JavaScript served directly from the `main` branch via GitHub Pages (`.nojekyll` enabled).
-- **Interactive Service Architecture Map**: Clickable SVG diagram detailing Identity (`:8081`), Payment (`:8082`), Platform (`:8083`), and Web (`:3000`) boundaries, isolated MySQL 8 schemas, Redis, RS256 JWKS trust links, and Transactional Outbox webhook flows.
-- **Live Double-Entry Ledger Simulator**: Client-side fixed-point (`BigInt`) accounting simulator demonstrating `MINT`, `TRANSFER`, 4-leg `FX_POSITION` `CURRENCY_CONVERSION`, `BURN`, `SELECT ... FOR UPDATE` deterministic locking, and live `Σ DEBIT == Σ CREDIT` invariant checks.
-- **Interactive API Reference Explorer**: Searchable and filterable REST endpoint catalog across Identity, Payment, and Platform services with `Idempotency-Key` indicators, auth badges, and expandable JSON request/response envelopes.
-- **SDK & Webhook Verification Hub**: Copy-ready snippets for cURL, `@unitmesh/sdk` (TypeScript), `io.unitmesh:unitmesh-sdk` (Java 21), and HMAC-SHA256 webhook verification over `timestamp.eventId.rawBody`.
-- **Self-Hosting Guide**: Docker Compose quickstart, reverse proxy routes, OCI image compatibility matrix, and runtime contract overview.
-- **Light & Dark Themes**: Accessible high-contrast fintech color system with persisted theme preference.
+All portal routes and per-repository GitHub Pages share ONE unified visual design system via [`styles.css`](./styles.css) and [`site-chrome.js`](./site-chrome.js) (identical sticky header, active-link highlighting, light/dark theme toggle, typography, and footer):
+
+| Route | Purpose |
+| :--- | :--- |
+| [`/`](https://unitmesh.github.io/) | Overview, clickable Architecture Blueprint, live HTS Double-Entry Ledger Simulator, Quick API Explorer |
+| [`/api/`](https://unitmesh.github.io/api/) | Centralized Unified OpenAPI 3.0.1 & Swagger UI Hub (87 unified paths, 150 schemas + per-service switchers & codegen CLI) |
+| [`/identity/`](https://unitmesh.github.io/identity/) | Identity Service (`:8081`) — JWT/JWKS, OAuth2 PKCE, 14 tables, runtime contract & Swagger UI |
+| [`/payment/`](https://unitmesh.github.io/payment/) | Payment Service (`:8082`) — HTS (`Hỗ Trợ Số`) virtual units, double-entry ledger, 14 tables, runtime contract & Swagger UI |
+| [`/platform/`](https://unitmesh.github.io/platform/) | Platform Service (`:8083`) — Developer projects, Project JWKS, HMAC-SHA256 webhooks, 9 tables & Swagger UI |
+| [`/web/`](https://unitmesh.github.io/web/) | Next.js Web Dashboard (`:3000`) — 20 routes across Auth, User Banking, Developer Portal & Admin Console |
+| [`/compose/`](https://unitmesh.github.io/compose/) | Docker Compose & Self-Hosting — Quickstart, Sandbox overlay, Nginx routes & compatibility matrix |
+| [`/sdks/`](https://unitmesh.github.io/sdks/) | Official OpenAPI-Generated SDKs — `@unitmesh/sdk` (TypeScript) & `io.unitmesh:unitmesh-sdk` (Java 21) |
 
 ## Local Preview
 
@@ -21,9 +26,9 @@ python3 -m http.server 8000
 # Open http://localhost:8000
 ```
 
-## Disclaimer
+## Virtual Units Disclaimer
 
-All UnitMesh balances and currencies represent **virtual units only**. They have no real-world monetary value, cannot be redeemed for real money, and do not represent claims against real assets.
+UnitMesh does **not** use real-world fiat currencies. All balances and currencies — including `HTS` (*Hỗ Trợ Số*), `UMC`, `UMX`, `UMP`, `UMT`, and custom user-defined currencies — represent **non-redeemable virtual units only**. They have no real-world monetary value, cannot be redeemed for real money, and do not represent claims against real assets.
 
 ## License
 

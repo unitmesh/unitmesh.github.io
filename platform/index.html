@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Service (:8083) — UnitMesh Developer Platform &amp; Webhooks</title>
+  <meta name="description" content="UnitMesh Platform Service documentation: developer projects, scoped API keys exchanged for Project JWTs, RS256 JWKS, HMAC-SHA256 webhooks with exponential backoff, 9 owned tables, and live Swagger UI.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="platform">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Platform Service</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>UnitMesh Platform Service</h1>
+            <p>
+              The open developer integration plane: multi-project workspaces, scoped API keys exchanged for short-lived 5-minute RS256 Project JWTs, application account provisioning, idempotent outbox consumption, HMAC-SHA256 webhook delivery with exponential backoff, and API request logs.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Port :8083</span>
+              <span class="dark-chip indigo mono">DB: unitmesh_platform (9 tables)</span>
+              <span class="dark-chip emerald mono">26 OpenAPI Paths &bull; 39 Schemas</span>
+              <span class="dark-chip mono">ghcr.io/unitmesh/unitmesh-platform-service:1.0.0</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="#swagger-platform" class="btn btn-primary">Interactive Swagger UI</a>
+            <a href="https://github.com/unitmesh/unitmesh-platform-service" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">GitHub Repo &nearr;</a>
+            <a href="/unitmesh-platform-service/" class="btn btn-ghost-dark">Repo Docs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="content-grid-2">
+          <div class="card info-card">
+            <h3>API Keys &rarr; Scoped Project JWTs (Zero Shared Secrets)</h3>
+            <ul class="feature-list">
+              <li><strong>Hashed at Rest:</strong> Raw API key secrets are shown once at creation and stored with HMAC-SHA256 peppering (<code>UNITMESH_API_KEY_PEPPER</code>).</li>
+              <li><strong>5-Minute RS256 Project JWT:</strong> Clients exchange <code>X-API-Key</code> at <code>POST /api/v1/auth/api-key/token</code> for a scoped JWT (<code>accounts:read</code>, <code>accounts:create</code>, <code>balances:read</code>, <code>transfers:create</code>, <code>transactions:read</code>, <code>webhooks:manage</code>).</li>
+              <li><strong>Platform JWKS:</strong> Public signing keys are exposed at <code>GET /.well-known/jwks.json</code> (and <code>/platform/.well-known/jwks.json</code> via Nginx). Payment Service validates Project JWTs locally without ever receiving raw API keys.</li>
+              <li><strong>Strict Isolation:</strong> Project tokens can never access a user's personal HTS balance without explicit OAuth2 PKCE delegation.</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>9 Owned Tables (<code>unitmesh_platform</code>)</h3>
+            <p>Dedicated MySQL 8 InnoDB schema. Consumes Payment outbox events idempotently via <code>consumed_integration_events</code> and persists outbound webhook jobs transactionally.</p>
+            <div class="tag-list" style="margin-bottom:16px;">
+              <span class="table-tag">projects</span>
+              <span class="table-tag">api_keys</span>
+              <span class="table-tag">project_permissions</span>
+              <span class="table-tag">webhooks</span>
+              <span class="table-tag">webhook_deliveries</span>
+              <span class="table-tag">api_request_logs</span>
+              <span class="table-tag">platform_audit_logs</span>
+              <span class="table-tag">consumed_integration_events</span>
+              <span class="table-tag">platform_signing_keys</span>
+            </div>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>OpenAPI Codegen (Platform Spec)</span>
+                <button type="button" class="copy-btn" data-copy-target="plat-codegen">Copy</button>
+              </div>
+              <pre id="plat-codegen"><code>npx openapi-typescript https://unitmesh.github.io/openapi/platform-openapi.yaml \
+  -o src/generated/platform-api.d.ts</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">HMAC-SHA256 Webhooks &amp; Runtime Contract</div>
+          <h2 class="section-title">Webhook Delivery Schedule &amp; Configuration</h2>
+          <p class="section-subtitle">
+            Every outbound webhook signs <code>${timestamp}.${eventId}.${rawBody}</code> in <code>X-UnitMesh-Signature</code> alongside <code>X-UnitMesh-Timestamp</code> and <code>X-UnitMesh-Event-Id</code>.
+          </p>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Retry Attempt</th>
+                  <th>Backoff Delay</th>
+                  <th>Outcome on Failure</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">Attempt 1</td><td class="mono">Immediate</td><td>Scheduled for retry #2</td></tr>
+                <tr><td class="mono">Attempt 2</td><td class="mono">+1 minute</td><td>Exponential backoff</td></tr>
+                <tr><td class="mono">Attempt 3</td><td class="mono">+5 minutes</td><td>Exponential backoff</td></tr>
+                <tr><td class="mono">Attempt 4</td><td class="mono">+30 minutes</td><td>Exponential backoff</td></tr>
+                <tr><td class="mono">Attempt 5</td><td class="mono">+2 hours</td><td>Exponential backoff</td></tr>
+                <tr><td class="mono">Attempts 6 &ndash; 10</td><td class="mono">+12 hours</td><td>Marked <code>DEAD_LETTER</code> after 10th failure (manual retry API supported)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Runtime Variable</th>
+                  <th>Default</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">UNITMESH_API_KEY_PEPPER</td><td class="mono">(Secret)</td><td>HMAC-SHA256 pepper for hashing API key secrets</td></tr>
+                <tr><td class="mono">UNITMESH_PROJECT_JWT_TTL_SECONDS</td><td class="mono">300</td><td>Short-lived Project JWT lifetime (5 minutes)</td></tr>
+                <tr><td class="mono">UNITMESH_WEBHOOK_WORKER_ENABLED</td><td class="mono">true</td><td>Enables scheduled outbound delivery worker</td></tr>
+                <tr><td class="mono">UNITMESH_WEBHOOK_MAX_ATTEMPTS</td><td class="mono">10</td><td>Maximum retries before <code>DEAD_LETTER</code></td></tr>
+                <tr><td class="mono">UNITMESH_PAYMENT_BASE_URL</td><td class="mono">http://unitmesh-payment-service:8082</td><td>Internal REST endpoint for APPLICATION accounts</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="swagger-platform" class="section">
+      <div class="container">
+        <div class="section-header" style="max-width:none;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+            <div>
+              <div class="section-eyebrow">Live OpenAPI 3.0.1 Reference</div>
+              <h2 class="section-title">Platform Service Interactive Swagger UI</h2>
+            </div>
+            <div class="spec-download-group">
+              <a href="../openapi/platform-openapi.yaml" download class="btn-outline">Download YAML</a>
+              <a href="../openapi/platform-openapi.json" download class="btn-outline">Download JSON</a>
+              <a href="/api/?service=platform" class="btn-outline">Open in API Hub &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="swagger-shell">
+          <div class="swagger-shell-bar">
+            <span class="mono">/openapi/platform-openapi.yaml (26 paths &bull; 39 schemas)</span>
+            <span class="mono">Port 8083 &bull; Project JWKS &amp; Webhooks</span>
+          </div>
+          <div id="swagger-platform-mount" class="swagger-mount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="../site-chrome.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.UnitMeshChrome) {
+        window.UnitMeshChrome.mountSwagger("swagger-platform-mount", "../openapi/platform-openapi.yaml");
+      }
+    });
+  </script>
+</body>
+</html>

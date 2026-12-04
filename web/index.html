@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Next.js Web Dashboard (:3000) — UnitMesh</title>
+  <meta name="description" content="UnitMesh Web Dashboard documentation: stateless Next.js + TypeScript + Tailwind CSS UI covering Auth, User HTS Banking, Developer Portal, and Admin Console across 20 routes and surfaces.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="web">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Web Dashboard</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>UnitMesh Web Dashboard (Next.js)</h1>
+            <p>
+              Modern responsive fintech dashboard built with Next.js App Router, TypeScript, and Tailwind CSS. Completely stateless with zero database connections — all business logic and HTS ledger integrity remain inside the backend microservices.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Port :3000</span>
+              <span class="dark-chip emerald mono">Stateless UI &bull; node:22-alpine</span>
+              <span class="dark-chip indigo mono">20 Routes &amp; Portal Views</span>
+              <span class="dark-chip mono">ghcr.io/unitmesh/unitmesh-web:1.0.0</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="/compose/" class="btn btn-primary">Run Locally with Compose</a>
+            <a href="https://github.com/unitmesh/unitmesh-web" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">GitHub Repo &nearr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">App Router Surface</div>
+          <h2 class="section-title">20 Routes &amp; Dashboard Views</h2>
+          <p class="section-subtitle">
+            Organized into Auth, User Virtual Banking, Developer Portal, Admin Console, and Health Probe endpoints.
+          </p>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="card info-card">
+            <h3>1. Authentication &amp; OAuth2 Consent (6 Routes)</h3>
+            <ul class="feature-list">
+              <li><code>/login</code> — Email/username sign-in with Argon2id/BCrypt &amp; RS256 session cookies</li>
+              <li><code>/register</code> — Global UnitMesh identity registration (<code>PENDING_VERIFICATION</code>)</li>
+              <li><code>/verify-email</code> — Single-use email verification token redemption</li>
+              <li><code>/forgot-password</code> — Password reset request (no user enumeration)</li>
+              <li><code>/reset-password</code> — Password reset completion &amp; session revocation</li>
+              <li><code>/oauth/consent</code> — OAuth2 PKCE user consent &amp; account scope authorization</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>2. User Virtual Banking Dashboard (8 Routes)</h3>
+            <ul class="feature-list">
+              <li><code>/</code> — Portfolio Overview (total HTS-equivalent value, accounts, recent tx)</li>
+              <li><code>/accounts</code> — Create &amp; manage multi-currency personal accounts (<code>UM</code> + 10 digits)</li>
+              <li><code>/mint</code> — Mint virtual HTS/UMC/UMX/UMP/UMT units with live policy limit meter</li>
+              <li><code>/transfer</code> — Atomic same-currency transfer by account number or username</li>
+              <li><code>/convert</code> — Live FX quote &amp; 4-leg <code>FX_POSITION</code> conversion between own accounts</li>
+              <li><code>/transactions</code> — Filterable &amp; paginated ledger history (incoming/outgoing/mint/burn)</li>
+              <li><code>/currencies</code> — Browse system virtual units &amp; create custom user-defined currencies</li>
+              <li><code>/profile</code> — Global identity, display name, active sessions &amp; Developer role opt-in</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>3. Developer Portal &amp; Admin Console (5 Views)</h3>
+            <ul class="feature-list">
+              <li><code>/developer</code> (Projects &amp; App Accounts) — Provision projects and isolated <code>APPLICATION</code> accounts</li>
+              <li><code>/developer</code> (API Keys &amp; OAuth) — Generate scoped API keys (raw secret shown once) &amp; OAuth2 PKCE clients</li>
+              <li><code>/developer</code> (Webhooks &amp; Logs) — Configure HMAC-SHA256 webhooks, inspect deliveries &amp; manual retries</li>
+              <li><code>/admin</code> (Users, Accounts &amp; Currencies) — Suspend/restore users, freeze/close accounts, configure virtual rates &amp; minting policies</li>
+              <li><code>/admin</code> (Ledger &amp; Audit) — Inspect immutable entries, post reasoned <code>REVERSAL</code>/<code>ADJUSTMENT</code> tx, rebuild projections</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>4. Operational Probe &amp; OpenAPI Codegen (1 Route)</h3>
+            <ul class="feature-list" style="margin-bottom:16px;">
+              <li><code>GET /api/health</code> — Container <code>HEALTHCHECK</code>, liveness &amp; readiness endpoint returning <code>200 OK {"status":"UP"}</code>.</li>
+            </ul>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>Generate Typed API Schemas for Next.js</span>
+                <button type="button" class="copy-btn" data-copy-target="web-codegen">Copy</button>
+              </div>
+              <pre id="web-codegen"><code>npx openapi-typescript \
+  https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml \
+  -o src/lib/generated/unitmesh-api.d.ts</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Runtime Contract</div>
+          <h2 class="section-title">Container &amp; Environment Contract</h2>
+          <p class="section-subtitle">No database credentials, JWT signing keys, or internal service tokens are ever passed to <code>unitmesh-web</code>.</p>
+        </div>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Phase</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">NEXT_PUBLIC_API_BASE_URL</td>
+                <td>Build-time (<code>ARG</code>)</td>
+                <td class="mono">"" (same-origin)</td>
+                <td>Leave empty when served behind Nginx reverse proxy; set explicit origin for cross-origin local dev.</td>
+              </tr>
+              <tr>
+                <td class="mono">PORT / HOSTNAME</td>
+                <td>Runtime</td>
+                <td class="mono">3000 / 0.0.0.0</td>
+                <td>Standalone Next.js HTTP bind port and interface (non-root UID <code>1001</code>).</td>
+              </tr>
+              <tr>
+                <td class="mono">NODE_ENV</td>
+                <td>Runtime</td>
+                <td class="mono">production</td>
+                <td>Node.js production runtime mode on <code>node:22-alpine</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+  <script src="../site-chrome.js"></script>
+</body>
+</html>

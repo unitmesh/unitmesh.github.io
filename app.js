@@ -1,14 +1,11 @@
 /* ==========================================================================
-   UnitMesh Documentation Portal — Interactive Application Logic
+   UnitMesh Home Portal — Interactive Architecture, HTS Ledger Simulator & API Explorer
    Pure Vanilla JS (ES2022) — Zero Build Step Required
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  /* ------------------------------------------------------------------------
-     Utility Helpers
-     ------------------------------------------------------------------------ */
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -25,152 +22,43 @@
       /(&quot;(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\&])*&quot;(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
       function (match) {
         if (/^&quot;/.test(match)) {
-          if (/:$/.test(match)) {
-            return '<span class="tok-key">' + match + "</span>";
-          }
+          if (/:$/.test(match)) return '<span class="tok-key">' + match + "</span>";
           return '<span class="tok-str">' + match + "</span>";
         }
-        if (/true|false|null/.test(match)) {
-          return '<span class="tok-bool">' + match + "</span>";
-        }
+        if (/true|false|null/.test(match)) return '<span class="tok-bool">' + match + "</span>";
         return '<span class="tok-num">' + match + "</span>";
       }
     );
   }
 
-  function copyTextToClipboard(text, btn) {
-    const done = function () {
-      const prev = btn.textContent;
-      btn.textContent = "Copied!";
-      btn.classList.add("copied");
-      setTimeout(function () {
-        btn.textContent = prev;
-        btn.classList.remove("copied");
-      }, 1600);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () {
-        fallbackCopy(text);
-        done();
-      });
-    } else {
-      fallbackCopy(text);
-      done();
-    }
-  }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
-    } catch (_) {}
-    document.body.removeChild(ta);
-  }
-
-  /* ------------------------------------------------------------------------
-     1. Theme Toggle & Mobile Menu
-     ------------------------------------------------------------------------ */
-  function initThemeAndNav() {
-    const root = document.documentElement;
-    const toggleBtn = document.getElementById("themeToggle");
-    const sunIcon = document.getElementById("themeIconSun");
-    const moonIcon = document.getElementById("themeIconMoon");
-
-    function syncThemeIcons(theme) {
-      if (!sunIcon || !moonIcon) return;
-      if (theme === "light") {
-        sunIcon.style.display = "none";
-        moonIcon.style.display = "block";
-      } else {
-        sunIcon.style.display = "block";
-        moonIcon.style.display = "none";
-      }
-    }
-
-    syncThemeIcons(root.getAttribute("data-theme") || "dark");
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", function () {
-        const current = root.getAttribute("data-theme") === "light" ? "light" : "dark";
-        const next = current === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        syncThemeIcons(next);
-        try {
-          localStorage.setItem("unitmesh-theme", next);
-        } catch (_) {}
-      });
-    }
-
-    const menuBtn = document.getElementById("mobileMenuBtn");
-    const drawer = document.getElementById("mobileDrawer");
-    if (menuBtn && drawer) {
-      menuBtn.addEventListener("click", function () {
-        const open = drawer.classList.toggle("open");
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      drawer.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          drawer.classList.remove("open");
-          menuBtn.setAttribute("aria-expanded", "false");
-        });
-      });
-    }
-
-    // Active section scroll highlighting
-    const navLinks = Array.from(document.querySelectorAll(".nav-links .nav-link"));
-    const sections = navLinks
-      .map(function (a) {
-        const id = a.getAttribute("href");
-        return id && id.startsWith("#") ? document.querySelector(id) : null;
-      })
-      .filter(Boolean);
-
-    if ("IntersectionObserver" in window && sections.length) {
-      const observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              const id = "#" + entry.target.id;
-              navLinks.forEach(function (link) {
-                link.classList.toggle("active", link.getAttribute("href") === id);
-              });
-            }
-          });
-        },
-        { rootMargin: "-25% 0px -60% 0px" }
-      );
-      sections.forEach(function (sec) {
-        observer.observe(sec);
-      });
+  function copyWithChrome(text, btn) {
+    if (window.UnitMeshChrome && window.UnitMeshChrome.copyText) {
+      window.UnitMeshChrome.copyText(text, btn);
     }
   }
 
   /* ------------------------------------------------------------------------
-     2. Interactive Architecture Blueprint Inspector
+     1. Interactive Architecture Blueprint Inspector
      ------------------------------------------------------------------------ */
   const SERVICES_META = {
     payment: {
       name: "Payment Service",
       repo: "unitmesh-payment-service",
+      docsPath: "/payment/",
+      apiPath: "/api/?service=payment",
       port: "8082",
-      database: "unitmesh_payment (MySQL 8) + Payment Redis",
+      database: "unitmesh_payment (14 tables) + Redis",
       image: "ghcr.io/unitmesh/unitmesh-payment-service:1.0.0",
       description:
-        "Owns every balance-changing financial domain inside a single local ACID MySQL transaction boundary. Enforces double-entry bookkeeping, DECIMAL(38,18) precision, pessimistic ascending row locks, and transactional idempotency.",
+        "Owns every balance-changing financial domain inside a single local ACID MySQL transaction boundary. Standardized on UnitMesh HTS (Hỗ Trợ Số) plus UMC, UMX, UMP, UMT, and custom currencies with DECIMAL(38,18) precision and ascending row locks.",
       boundary:
         "Does NOT own user passwords, sessions, OAuth grants, raw API keys, or external webhook delivery workers.",
       tables: [
+        "currencies",
+        "currency_rate_versions",
+        "currency_exchange_rates",
         "accounts",
         "account_balances",
-        "currencies",
-        "currency_exchange_rates",
-        "currency_rate_versions",
         "ledger_accounts",
         "ledger_transactions",
         "ledger_entries",
@@ -179,6 +67,7 @@
         "payment_audit_logs",
         "payment_outbox_events",
         "consumed_integration_events",
+        "user_status_cache",
       ],
       endpoints: [
         "POST /api/v1/accounts  |  GET /api/v1/accounts/{id}",
@@ -192,8 +81,10 @@
     identity: {
       name: "Identity Service",
       repo: "unitmesh-identity-service",
+      docsPath: "/identity/",
+      apiPath: "/api/?service=identity",
       port: "8081",
-      database: "unitmesh_identity (MySQL 8) + Identity Redis",
+      database: "unitmesh_identity (14 tables) + Redis",
       image: "ghcr.io/unitmesh/unitmesh-identity-service:1.0.0",
       description:
         "Manages global UnitMesh identities, Argon2id/BCrypt authentication, rotating refresh tokens with family reuse detection, RBAC (USER, DEVELOPER, ADMIN), Spring Authorization Server (OAuth2 + PKCE), and RS256 JWKS publication.",
@@ -202,14 +93,16 @@
       tables: [
         "users",
         "user_profiles",
+        "roles",
+        "permissions",
+        "role_permissions",
+        "user_roles",
         "user_sessions",
         "verification_tokens",
         "password_reset_tokens",
         "oauth_clients",
         "oauth_authorizations",
-        "user_roles",
-        "roles",
-        "permissions",
+        "jwt_signing_keys",
         "identity_audit_logs",
         "identity_outbox_events",
       ],
@@ -225,8 +118,10 @@
     platform: {
       name: "Platform Service",
       repo: "unitmesh-platform-service",
+      docsPath: "/platform/",
+      apiPath: "/api/?service=platform",
       port: "8083",
-      database: "unitmesh_platform (MySQL 8)",
+      database: "unitmesh_platform (9 tables)",
       image: "ghcr.io/unitmesh/unitmesh-platform-service:1.0.0",
       description:
         "Powers the open developer platform: projects, scoped API keys (hashed at rest; raw secret shown once), short-lived RS256 Project JWT exchange (5 min TTL + JWKS), webhook subscriptions, retry delivery workers, and API request logs.",
@@ -241,6 +136,7 @@
         "api_request_logs",
         "platform_audit_logs",
         "consumed_integration_events",
+        "platform_signing_keys",
       ],
       endpoints: [
         "GET  /.well-known/jwks.json  (Project JWT public keys)",
@@ -254,24 +150,28 @@
     web: {
       name: "UnitMesh Web",
       repo: "unitmesh-web",
+      docsPath: "/web/",
+      apiPath: "/api/",
       port: "3000",
       database: "None (Stateless Presentation Layer)",
       image: "ghcr.io/unitmesh/unitmesh-web:1.0.0",
       description:
-        "Modern responsive Next.js + TypeScript + Tailwind CSS dashboard exposing User Banking (Overview, Accounts, Mint, Transfer, Conversions, Currencies, Profile), Developer Portal (Projects, Keys, OAuth, Webhooks, Logs), and Admin Console.",
+        "Modern responsive Next.js + TypeScript + Tailwind CSS dashboard exposing User Banking (Overview, Accounts, Mint, Transfer, Convert, Currencies, Profile), Developer Portal (Projects, Keys, OAuth, Webhooks, Logs), and Admin Console.",
       boundary:
         "Contains zero authoritative business logic and has zero direct database connections. Communicates exclusively through versioned /api/v1/** REST endpoints.",
       tables: ["No database — consumes REST APIs via Nginx proxy"],
       endpoints: [
-        "/dashboard  (Overview, Accounts, Mint, Transfer, Transactions, Currencies)",
+        "/ (Overview), /accounts, /mint, /transfer, /convert, /transactions, /currencies, /profile",
         "/developer  (Projects, API Keys, OAuth Clients, Webhooks, Request Logs)",
-        "/admin      (Users, Accounts, Currencies, Policies, Ledger, Audit Logs)",
-        "/oauth/consent  (PKCE Delegated Authorization Consent Flow)",
+        "/admin      (Users, Accounts, Currencies, Rates, Policies, Ledger, Audit)",
+        "/login, /register, /verify-email, /forgot-password, /reset-password, /oauth/consent",
       ],
     },
     outbox: {
       name: "Transactional Outbox & Webhooks",
       repo: "unitmesh-platform-service",
+      docsPath: "/platform/",
+      apiPath: "/api/?service=platform",
       port: "Async Relay",
       database: "payment_outbox_events -> consumed_integration_events -> webhook_deliveries",
       image: "At-Least-Once Post-Commit Delivery",
@@ -335,9 +235,13 @@
         '      <span class="meta-chip emerald mono">' + escapeHtml(s.database) + "</span>" +
         "    </div>" +
         "  </div>" +
-        '  <a class="btn btn-secondary-dark" style="padding:7px 12px;font-size:0.78rem;background:var(--bg-surface-2);color:var(--text-primary);border-color:var(--border-strong);" href="https://github.com/unitmesh/' +
+        '  <div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '    <a class="btn-outline" href="' + s.docsPath + '">Docs &rarr;</a>' +
+        '    <a class="btn-outline" href="' + s.apiPath + '">Swagger UI</a>' +
+        '    <a class="btn-outline" href="https://github.com/unitmesh/' +
         encodeURIComponent(s.repo) +
-        '" target="_blank" rel="noopener noreferrer">Repo &rarr;</a>' +
+        '" target="_blank" rel="noopener noreferrer">Repo</a>' +
+        "  </div>" +
         "</div>" +
         '<p class="inspector-desc">' + escapeHtml(s.description) + "</p>" +
         '<div class="inspector-block">' +
@@ -380,15 +284,27 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Double-Entry Ledger Interactive Simulator (BigInt Fixed-Point Math)
+     2. Double-Entry Ledger Interactive Simulator (100% HTS / UMC / UMP BigInt)
      ------------------------------------------------------------------------ */
-  function formatMinorUnits(minorBigInt) {
+  const CCY_DECIMALS = {
+    HTS: 2,
+    UMC: 6,
+    UMP: 0,
+  };
+
+  function formatUnits(minorBigInt, currency) {
+    const dp = CCY_DECIMALS[currency] !== undefined ? CCY_DECIMALS[currency] : 2;
     const isNeg = minorBigInt < 0n;
     const abs = isNeg ? -minorBigInt : minorBigInt;
-    const whole = abs / 100n;
-    const frac = abs % 100n;
+    if (dp === 0) {
+      const str = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (isNeg ? "-" : "") + str;
+    }
+    const factor = 10n ** BigInt(dp);
+    const whole = abs / factor;
+    const frac = abs % factor;
     const wholeFormatted = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    const fracFormatted = frac.toString().padStart(2, "0");
+    const fracFormatted = frac.toString().padStart(dp, "0");
     return (isNeg ? "-" : "") + wholeFormatted + "." + fracFormatted;
   }
 
@@ -411,74 +327,74 @@
       return {
         txSeq: 0,
         accounts: {
-          alice_usd: {
+          alice_hts: {
             id: "018f0001-0000-7000-8000-000000000001",
-            label: "Alice Personal (USD)",
+            label: "Alice Personal (HTS)",
             number: "UM4829103741",
-            currency: "USD",
-            kind: "USER",
-            balance: 0n,
-            version: 0,
-          },
-          alice_eur: {
-            id: "018f0001-0000-7000-8000-000000000002",
-            label: "Alice Personal (EUR)",
-            number: "UM7391820465",
-            currency: "EUR",
+            currency: "HTS",
             kind: "USER",
             balance: 0n,
             version: 0,
           },
           alice_umc: {
-            id: "018f0001-0000-7000-8000-000000000003",
+            id: "018f0001-0000-7000-8000-000000000002",
             label: "Alice Personal (UMC)",
+            number: "UM7391820465",
+            currency: "UMC",
+            kind: "USER",
+            balance: 0n,
+            version: 0,
+          },
+          alice_ump: {
+            id: "018f0001-0000-7000-8000-000000000003",
+            label: "Alice Personal (UMP)",
             number: "UM5519204832",
-            currency: "UMC",
+            currency: "UMP",
             kind: "USER",
             balance: 0n,
             version: 0,
           },
-          bob_usd: {
+          bob_hts: {
             id: "018f0001-0000-7000-8000-000000000004",
-            label: "Bob Personal (USD)",
+            label: "Bob Personal (HTS)",
             number: "UM9104827364",
-            currency: "USD",
+            currency: "HTS",
             kind: "USER",
             balance: 0n,
             version: 0,
           },
-          sys_issuance_usd: {
+          sys_issuance_hts: {
             id: "00000000-0000-0000-0001-000000000001",
-            label: "ISSUANCE (USD)",
-            number: "SYS-ISSUANCE-USD",
-            currency: "USD",
+            label: "ISSUANCE (HTS)",
+            number: "SYS-ISSUANCE-HTS",
+            currency: "HTS",
             kind: "SYSTEM",
             balance: 0n,
             version: 0,
           },
-          sys_issuance_umc: {
+          sys_issuance_ump: {
             id: "00000000-0000-0000-0001-000000000002",
-            label: "ISSUANCE (UMC)",
-            number: "SYS-ISSUANCE-UMC",
-            currency: "UMC",
+            label: "ISSUANCE (UMP)",
+            number: "SYS-ISSUANCE-UMP",
+            currency: "UMP",
             kind: "SYSTEM",
             balance: 0n,
             version: 0,
           },
-          sys_fx_usd: {
+          sys_fx_hts: {
             id: "00000000-0000-0000-0002-000000000001",
-            label: "FX_POSITION (USD)",
-            number: "SYS-FX-USD",
-            currency: "USD",
+            label: "FX_POSITION (HTS)",
+            number: "SYS-FX-HTS",
+            currency: "HTS",
             kind: "SYSTEM",
             balance: 0n,
             version: 0,
           },
-          sys_fx_eur: {
+          sys_fx_umc: {
             id: "00000000-0000-0000-0002-000000000002",
-            label: "FX_POSITION (EUR)",
-            number: "SYS-FX-EUR",
-            currency: "EUR",
+            label: "FX_POSITION (UMC)",
+            number: "SYS-FX-UMC",
+            currency: "UMC",
             kind: "SYSTEM",
             balance: 0n,
             version: 0,
@@ -505,20 +421,12 @@
     function postTransaction(spec) {
       clearError();
 
-      // 1. Validate per-currency balance invariant before committing
       const totalsByCurrency = {};
       spec.entries.forEach(function (e) {
-        if (e.amount <= 0n) {
-          throw new Error("Entry amount must be strictly positive");
-        }
-        if (!totalsByCurrency[e.currency]) {
-          totalsByCurrency[e.currency] = { debit: 0n, credit: 0n };
-        }
-        if (e.direction === "DEBIT") {
-          totalsByCurrency[e.currency].debit += e.amount;
-        } else {
-          totalsByCurrency[e.currency].credit += e.amount;
-        }
+        if (e.amount <= 0n) throw new Error("Entry amount must be strictly positive");
+        if (!totalsByCurrency[e.currency]) totalsByCurrency[e.currency] = { debit: 0n, credit: 0n };
+        if (e.direction === "DEBIT") totalsByCurrency[e.currency].debit += e.amount;
+        else totalsByCurrency[e.currency].credit += e.amount;
       });
 
       Object.keys(totalsByCurrency).forEach(function (ccy) {
@@ -527,11 +435,9 @@
         }
       });
 
-      // 2. Simulate SELECT ... FOR UPDATE balance check on USER accounts
       const projectedDelta = {};
       spec.entries.forEach(function (e) {
         if (!projectedDelta[e.accountKey]) projectedDelta[e.accountKey] = 0n;
-        // Credit-normal: CREDIT increases balance, DEBIT decreases balance
         projectedDelta[e.accountKey] += e.direction === "CREDIT" ? e.amount : -e.amount;
       });
 
@@ -542,7 +448,7 @@
             'HTTP 422 INSUFFICIENT_BALANCE — "' +
               acct.label +
               '" has ' +
-              formatMinorUnits(acct.balance) +
+              formatUnits(acct.balance, acct.currency) +
               " " +
               acct.currency +
               " available (CHECK available_balance >= 0 prevented negative balance). Zero entries written."
@@ -551,7 +457,6 @@
         }
       }
 
-      // 3. Apply atomically & increment projection versions
       lastUpdatedAccounts = new Set();
       Object.keys(projectedDelta).forEach(function (acctKey) {
         const acct = state.accounts[acctKey];
@@ -624,7 +529,7 @@
           '  <div class="balance-amount tabular' +
           (isNeg ? " negative" : "") +
           '">' +
-          escapeHtml(formatMinorUnits(a.balance)) +
+          escapeHtml(formatUnits(a.balance, a.currency)) +
           " " +
           escapeHtml(a.currency) +
           "</div>" +
@@ -646,11 +551,10 @@
         .map(renderAcctRow)
         .join("");
 
-      // Compute global per-currency Σ DEBIT and Σ CREDIT across all immutable ledger_entries
       const sums = {
-        USD: { debit: 0n, credit: 0n },
-        EUR: { debit: 0n, credit: 0n },
+        HTS: { debit: 0n, credit: 0n },
         UMC: { debit: 0n, credit: 0n },
+        UMP: { debit: 0n, credit: 0n },
       };
 
       state.transactions.forEach(function (tx) {
@@ -670,9 +574,9 @@
             '<span class="invariant-pill tabular">' +
             escapeHtml(ccy) +
             ": &Sigma;D " +
-            escapeHtml(formatMinorUnits(d)) +
+            escapeHtml(formatUnits(d, ccy)) +
             " == &Sigma;C " +
-            escapeHtml(formatMinorUnits(c)) +
+            escapeHtml(formatUnits(c, ccy)) +
             (ok ? " &#10003;" : " &#10007;") +
             "</span>"
           );
@@ -681,54 +585,49 @@
 
       txCountEl.textContent = state.transactions.length + " POSTED";
 
-      if (state.transactions.length === 0) {
-        journalEl.innerHTML =
-          '<p style="color:var(--text-muted);font-size:0.86rem;margin:12px 0;">No ledger transactions posted yet. Click any action button above to post balanced entries.</p>';
-      } else {
-        journalEl.innerHTML = state.transactions
-          .map(function (tx) {
-            const rowsHtml = tx.entries
-              .map(function (e) {
-                return (
-                  "<tr>" +
-                  '  <td><span class="entry-dir ' + e.direction + '">' + e.direction + "</span></td>" +
-                  "  <td>" +
-                  escapeHtml(e.accountLabel) +
-                  ' <span class="mono" style="color:var(--text-muted);font-size:0.72rem;">(' +
-                  escapeHtml(e.accountNumber) +
-                  ")</span></td>" +
-                  '  <td class="mono tabular" style="text-align:right;font-weight:600;">"' +
-                  escapeHtml(formatMinorUnits(e.amount)) +
-                  '" ' +
-                  escapeHtml(e.currency) +
-                  "</td>" +
-                  "</tr>"
-                );
-              })
-              .join("");
+      journalEl.innerHTML = state.transactions
+        .map(function (tx) {
+          const rowsHtml = tx.entries
+            .map(function (e) {
+              return (
+                "<tr>" +
+                '  <td><span class="entry-dir ' + e.direction + '">' + e.direction + "</span></td>" +
+                "  <td>" +
+                escapeHtml(e.accountLabel) +
+                ' <span class="mono" style="color:var(--text-muted);font-size:0.72rem;">(' +
+                escapeHtml(e.accountNumber) +
+                ")</span></td>" +
+                '  <td class="mono tabular" style="text-align:right;font-weight:600;">"' +
+                escapeHtml(formatUnits(e.amount, e.currency)) +
+                '" ' +
+                escapeHtml(e.currency) +
+                "</td>" +
+                "</tr>"
+              );
+            })
+            .join("");
 
-            return (
-              '<article class="tx-card">' +
-              '  <div class="tx-header">' +
-              '    <div class="tx-title-wrap">' +
-              '      <span class="tx-type-badge ' + tx.type + '">' + tx.type + "</span>" +
-              '      <span class="tx-ref">' + escapeHtml(tx.reference) + "</span>" +
-              "    </div>" +
-              '    <span class="tx-meta-line">Idempotency-Key: ' + escapeHtml(tx.idempotencyKey) + "</span>" +
-              "  </div>" +
-              '  <table class="tx-entries-table">' +
-              "    <thead><tr><th>Type</th><th>Ledger Account</th><th style='text-align:right;'>Amount (String)</th></tr></thead>" +
-              "    <tbody>" + rowsHtml + "</tbody>" +
-              "  </table>" +
-              '  <div class="tx-footer-note">' +
-              escapeHtml(tx.lockNote) +
-              (tx.extraNote ? " &bull; " + escapeHtml(tx.extraNote) : "") +
-              "  </div>" +
-              "</article>"
-            );
-          })
-          .join("");
-      }
+          return (
+            '<article class="tx-card">' +
+            '  <div class="tx-header">' +
+            '    <div class="tx-title-wrap">' +
+            '      <span class="tx-type-badge ' + tx.type + '">' + tx.type + "</span>" +
+            '      <span class="tx-ref">' + escapeHtml(tx.reference) + "</span>" +
+            "    </div>" +
+            '    <span class="tx-meta-line">Idempotency-Key: ' + escapeHtml(tx.idempotencyKey) + "</span>" +
+            "  </div>" +
+            '  <table class="tx-entries-table">' +
+            "    <thead><tr><th>Type</th><th>Ledger Account</th><th style='text-align:right;'>Amount (String)</th></tr></thead>" +
+            "    <tbody>" + rowsHtml + "</tbody>" +
+            "  </table>" +
+            '  <div class="tx-footer-note">' +
+            escapeHtml(tx.lockNote) +
+            (tx.extraNote ? " &bull; " + escapeHtml(tx.extraNote) : "") +
+            "  </div>" +
+            "</article>"
+          );
+        })
+        .join("");
     }
 
     function seedDefaults() {
@@ -736,20 +635,20 @@
       clearError();
       postTransaction({
         type: "MINT",
-        description: "Initial seed mint USD",
-        extraNote: "Policy: DEFAULT_USD_DAILY OK",
+        description: "Initial seed mint HTS",
+        extraNote: "Policy: DEFAULT_HTS_DAILY OK",
         entries: [
-          { accountKey: "sys_issuance_usd", direction: "DEBIT", currency: "USD", amount: 1000000n },
-          { accountKey: "alice_usd", direction: "CREDIT", currency: "USD", amount: 1000000n },
+          { accountKey: "sys_issuance_hts", direction: "DEBIT", currency: "HTS", amount: 1000000n }, // 10,000.00 HTS
+          { accountKey: "alice_hts", direction: "CREDIT", currency: "HTS", amount: 1000000n },
         ],
       });
       postTransaction({
         type: "MINT",
-        description: "Initial seed mint UMC",
-        extraNote: "Policy: DEFAULT_UMC_DAILY OK",
+        description: "Initial seed mint UMP",
+        extraNote: "Policy: DEFAULT_UMP_DAILY OK (0 decimals)",
         entries: [
-          { accountKey: "sys_issuance_umc", direction: "DEBIT", currency: "UMC", amount: 200000n },
-          { accountKey: "alice_umc", direction: "CREDIT", currency: "UMC", amount: 200000n },
+          { accountKey: "sys_issuance_ump", direction: "DEBIT", currency: "UMP", amount: 2000n }, // 2,000 UMP
+          { accountKey: "alice_ump", direction: "CREDIT", currency: "UMP", amount: 2000n },
         ],
       });
       lastUpdatedAccounts = new Set();
@@ -762,47 +661,47 @@
         if (action === "mint") {
           postTransaction({
             type: "MINT",
-            description: "Mint 10,000.00 USD into Alice account",
+            description: "Mint 10,000.00 HTS into Alice account",
             extraNote: "Outbox: balance.minted",
             entries: [
-              { accountKey: "sys_issuance_usd", direction: "DEBIT", currency: "USD", amount: 1000000n },
-              { accountKey: "alice_usd", direction: "CREDIT", currency: "USD", amount: 1000000n },
+              { accountKey: "sys_issuance_hts", direction: "DEBIT", currency: "HTS", amount: 1000000n },
+              { accountKey: "alice_hts", direction: "CREDIT", currency: "HTS", amount: 1000000n },
             ],
           });
           renderSimulator();
         } else if (action === "transfer") {
           postTransaction({
             type: "TRANSFER",
-            description: "Transfer 2,500.00 USD from Alice to Bob",
+            description: "Transfer 2,500.00 HTS from Alice to Bob",
             extraNote: "Outbox: transfer.completed",
             entries: [
-              { accountKey: "alice_usd", direction: "DEBIT", currency: "USD", amount: 250000n },
-              { accountKey: "bob_usd", direction: "CREDIT", currency: "USD", amount: 250000n },
+              { accountKey: "alice_hts", direction: "DEBIT", currency: "HTS", amount: 250000n },
+              { accountKey: "bob_hts", direction: "CREDIT", currency: "HTS", amount: 250000n },
             ],
           });
           renderSimulator();
         } else if (action === "convert") {
-          // 1,000.00 USD -> 920.00 EUR at rate 0.9200 (v1, HALF_UP) via 4-leg FX_POSITION
+          // 1,000.00 HTS -> 100.000000 UMC (1 UMC = 10.00 HTS, rate 0.100000, HALF_UP)
           postTransaction({
             type: "CURRENCY_CONVERSION",
-            description: "Convert 1,000.00 USD -> 920.00 EUR",
-            extraNote: "Rate 0.9200 (v1, HALF_UP) • 4-leg FX_POSITION balanced per currency",
+            description: "Convert 1,000.00 HTS -> 100.000000 UMC",
+            extraNote: "Rate 0.100000 (1 UMC = 10.00 HTS, v1, HALF_UP) • 4-leg FX_POSITION",
             entries: [
-              { accountKey: "alice_usd", direction: "DEBIT", currency: "USD", amount: 100000n },
-              { accountKey: "sys_fx_usd", direction: "CREDIT", currency: "USD", amount: 100000n },
-              { accountKey: "sys_fx_eur", direction: "DEBIT", currency: "EUR", amount: 92000n },
-              { accountKey: "alice_eur", direction: "CREDIT", currency: "EUR", amount: 92000n },
+              { accountKey: "alice_hts", direction: "DEBIT", currency: "HTS", amount: 100000n }, // 1,000.00 HTS
+              { accountKey: "sys_fx_hts", direction: "CREDIT", currency: "HTS", amount: 100000n },
+              { accountKey: "sys_fx_umc", direction: "DEBIT", currency: "UMC", amount: 100000000n }, // 100.000000 UMC
+              { accountKey: "alice_umc", direction: "CREDIT", currency: "UMC", amount: 100000000n },
             ],
           });
           renderSimulator();
         } else if (action === "burn") {
           postTransaction({
             type: "BURN",
-            description: "Burn 500.00 UMC supply",
-            extraNote: "Contra CREDIT ISSUANCE(UMC)",
+            description: "Burn 500 UMP virtual points",
+            extraNote: "Contra CREDIT ISSUANCE(UMP) • 0 decimals",
             entries: [
-              { accountKey: "alice_umc", direction: "DEBIT", currency: "UMC", amount: 50000n },
-              { accountKey: "sys_issuance_umc", direction: "CREDIT", currency: "UMC", amount: 50000n },
+              { accountKey: "alice_ump", direction: "DEBIT", currency: "UMP", amount: 500n },
+              { accountKey: "sys_issuance_ump", direction: "CREDIT", currency: "UMP", amount: 500n },
             ],
           });
           renderSimulator();
@@ -816,7 +715,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Interactive API Reference Explorer (CONTRACT.md v1.0.0)
+     3. Quick API Explorer (100% HTS Virtual Units)
      ------------------------------------------------------------------------ */
   const META_SAMPLE = {
     requestId: "7e41b2c0-4a8e-4e92-9f21-6c55d0a1f823",
@@ -833,7 +732,6 @@
   }
 
   const API_ENDPOINTS = [
-    // ================= IDENTITY SERVICE (:8081) =================
     {
       service: "identity",
       method: "GET",
@@ -883,17 +781,6 @@
     {
       service: "identity",
       method: "POST",
-      path: "/api/v1/auth/verify-email",
-      summary: "Verify single-use email token (24h TTL) to activate account",
-      auth: "Public",
-      idempotency: false,
-      admin: false,
-      request: { token: "ver_9a7c2e1f4b8d6031a2f0e9c4" },
-      response: okEnv({ status: "ACTIVE", emailVerified: true, verifiedAt: "2026-12-04T07:01:12Z" }),
-    },
-    {
-      service: "identity",
-      method: "POST",
       path: "/api/v1/auth/login",
       summary: "Authenticate and issue 15-min RS256 access token + 30-day rotating refresh token",
       auth: "Public",
@@ -926,46 +813,6 @@
     },
     {
       service: "identity",
-      method: "POST",
-      path: "/api/v1/auth/logout",
-      summary: "Revoke current session (or POST /api/v1/auth/logout-all for all sessions)",
-      auth: "User JWT",
-      idempotency: false,
-      admin: false,
-      request: { refreshToken: "rt_live_9e2a4b61c0f8..." },
-      response: okEnv({ revoked: true }),
-    },
-    {
-      service: "identity",
-      method: "POST",
-      path: "/api/v1/auth/password/forgot",
-      summary: "Request single-use password reset token (no user enumeration) & /reset",
-      auth: "Public",
-      idempotency: false,
-      admin: false,
-      request: { email: "alice@example.com" },
-      response: okEnv({ message: "If an account exists for that email, a reset link has been sent." }),
-    },
-    {
-      service: "identity",
-      method: "GET",
-      path: "/api/v1/users/me",
-      summary: "Fetch current user profile (also PATCH /api/v1/users/me & GET /me/sessions)",
-      auth: "User JWT",
-      idempotency: false,
-      admin: false,
-      response: okEnv({
-        id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-        username: "alice",
-        email: "alice@example.com",
-        displayName: "Alice Lin",
-        avatarUrl: "https://cdn.example.com/avatars/alice.png",
-        status: "ACTIVE",
-        roles: ["USER", "DEVELOPER"],
-      }),
-    },
-    {
-      service: "identity",
       method: "GET",
       path: "/api/v1/users/lookup",
       summary: "Public lookup by ?username=... (never exposes email or session data)",
@@ -978,17 +825,6 @@
         displayName: "Bob Chen",
         avatarUrl: null,
       }),
-    },
-    {
-      service: "identity",
-      method: "POST",
-      path: "/api/v1/users/me/developer-role",
-      summary: "Enable DEVELOPER role on the authenticated global identity",
-      auth: "User JWT",
-      idempotency: false,
-      admin: false,
-      request: {},
-      response: okEnv({ roles: ["USER", "DEVELOPER"] }),
     },
     {
       service: "identity",
@@ -1015,7 +851,7 @@
       service: "identity",
       method: "POST",
       path: "/api/v1/admin/users/{id}/suspend",
-      summary: "Suspend user, revoke all sessions, emit identity.user.status_changed (also /restore, /roles, /rotate-keys)",
+      summary: "Suspend user, revoke all sessions, emit identity.user.status_changed",
       auth: "ADMIN",
       idempotency: false,
       admin: true,
@@ -1032,16 +868,13 @@
       auth: "User / Project JWT",
       idempotency: false,
       admin: false,
-      request: {
-        currencyCode: "USD",
-        accountName: "Primary Virtual USD",
-      },
+      request: { currencyCode: "HTS", accountName: "Primary Virtual HTS" },
       response: okEnv({
         id: "018f0001-0000-7000-8000-000000000001",
         accountNumber: "UM4829103741",
-        currencyCode: "USD",
+        currencyCode: "HTS",
         accountType: "PERSONAL",
-        accountName: "Primary Virtual USD",
+        accountName: "Primary Virtual HTS",
         status: "ACTIVE",
         availableBalance: "0.00",
         createdAt: "2026-12-04T07:00:00Z",
@@ -1050,41 +883,24 @@
     {
       service: "payment",
       method: "GET",
-      path: "/api/v1/accounts",
-      summary: "List owned accounts with filters (currency, status, type); detail at /accounts/{id} & /close",
-      auth: "User / Project JWT",
-      idempotency: false,
-      admin: false,
-      response: okEnv([
-        {
-          id: "018f0001-0000-7000-8000-000000000001",
-          accountNumber: "UM4829103741",
-          currencyCode: "USD",
-          accountType: "PERSONAL",
-          status: "ACTIVE",
-          availableBalance: "7500.00",
-        },
-      ]),
-    },
-    {
-      service: "payment",
-      method: "GET",
       path: "/api/v1/currencies",
-      summary: "List active SYSTEM or CUSTOM currencies (also GET /currencies/{code}/rate & /rates/history)",
+      summary: "List active SYSTEM (HTS, UMC, UMX, UMP, UMT) or CUSTOM virtual currencies",
       auth: "User / Project JWT",
       idempotency: false,
       admin: false,
       response: okEnv([
-        { code: "USD", name: "Virtual US Dollar", symbol: "$", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: true, rateToBase: "1.000000" },
-        { code: "EUR", name: "Virtual Euro", symbol: "€", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "1.086957" },
-        { code: "UMC", name: "UnitMesh Coin", symbol: "UMC", decimalPlaces: 4, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "1.000000" },
+        { code: "HTS", name: "UnitMesh HTS", symbol: "HTS", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: true, rateToBase: "1.000000" },
+        { code: "UMC", name: "UnitMesh Coin", symbol: "UMC", decimalPlaces: 6, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "10.000000" },
+        { code: "UMX", name: "UnitMesh Credit", symbol: "UMX", decimalPlaces: 2, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "1.000000" },
+        { code: "UMP", name: "UnitMesh Point", symbol: "UMP", decimalPlaces: 0, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "0.010000" },
+        { code: "UMT", name: "UnitMesh Token", symbol: "UMT", decimalPlaces: 4, currencyType: "SYSTEM", baseCurrency: false, rateToBase: "2.500000" },
       ]),
     },
     {
       service: "payment",
       method: "POST",
       path: "/api/v1/currencies",
-      summary: "Create a custom user-defined virtual currency with rate relative to base (PATCH /currencies/{id})",
+      summary: "Create a custom user-defined virtual currency with conversion rate relative to HTS",
       auth: "User JWT",
       idempotency: false,
       admin: false,
@@ -1093,7 +909,7 @@
         name: "Realm Gold",
         symbol: "GLD",
         decimalPlaces: 2,
-        conversionRateToBase: "0.01",
+        conversionRateToBase: "0.05",
         maxSupply: "10000000.00",
         transfersEnabled: true,
       },
@@ -1101,7 +917,7 @@
         id: "c1a2b3c4-d5e6-4789-9012-34567890abcd",
         code: "GAME_GOLD",
         currencyType: "CUSTOM",
-        conversionRateToBase: "0.01",
+        conversionRateToBase: "0.05",
         rateVersion: 1,
         status: "ACTIVE",
       }),
@@ -1110,39 +926,23 @@
       service: "payment",
       method: "POST",
       path: "/api/v1/mint",
-      summary: "Mint virtual units into an owned account (DEBIT ISSUANCE, CREDIT user account)",
+      summary: "Mint virtual HTS units into an owned account (DEBIT ISSUANCE, CREDIT user account)",
       auth: "User JWT",
       idempotency: true,
       admin: false,
       request: {
         accountId: "018f0001-0000-7000-8000-000000000001",
         amount: "10000.00",
-        description: "Initial virtual balance",
+        description: "Initial virtual HTS issuance",
       },
       response: okEnv({
         reference: "TXN-20261204-0001",
         transactionType: "MINT",
         status: "POSTED",
-        currency: "USD",
+        currency: "HTS",
         amount: "10000.00",
         accountBalanceAfter: "10000.00",
         postedAt: "2026-12-04T07:00:00Z",
-      }),
-    },
-    {
-      service: "payment",
-      method: "GET",
-      path: "/api/v1/mint/limits",
-      summary: "Inspect applicable minting policy limits and UTC window usage (?accountId=...)",
-      auth: "User JWT",
-      idempotency: false,
-      admin: false,
-      response: okEnv({
-        currencyCode: "USD",
-        perTransactionLimit: "50000.00",
-        dailyLimit: "100000.00",
-        dailyUsed: "10000.00",
-        dailyRemaining: "90000.00",
       }),
     },
     {
@@ -1155,16 +955,16 @@
       admin: false,
       request: {
         accountId: "018f0001-0000-7000-8000-000000000003",
-        amount: "500.00",
-        description: "Supply retirement",
+        amount: "500",
+        description: "UMP supply retirement",
       },
       response: okEnv({
         reference: "TXN-20261204-0005",
         transactionType: "BURN",
         status: "POSTED",
-        currency: "UMC",
-        amount: "500.00",
-        accountBalanceAfter: "1500.00",
+        currency: "UMP",
+        amount: "500",
+        accountBalanceAfter: "1500",
       }),
     },
     {
@@ -1180,41 +980,18 @@
         toAccountNumber: "UM9104827364",
         toUsername: null,
         amount: "2500.00",
-        currency: "USD",
-        description: "Payment",
+        currency: "HTS",
+        description: "Virtual HTS payment",
       },
       response: okEnv({
         reference: "TXN-20261204-0003",
         transactionType: "TRANSFER",
         status: "POSTED",
-        currency: "USD",
+        currency: "HTS",
         amount: "2500.00",
         fromAccountNumber: "UM4829103741",
         toAccountNumber: "UM9104827364",
         postedAt: "2026-12-04T07:00:00Z",
-      }),
-    },
-    {
-      service: "payment",
-      method: "POST",
-      path: "/api/v1/conversions/quote",
-      summary: "Preview conversion rate, rate version, and HALF_UP rounded target amount",
-      auth: "User JWT",
-      idempotency: false,
-      admin: false,
-      request: {
-        sourceCurrency: "USD",
-        targetCurrency: "EUR",
-        sourceAmount: "1000.00",
-      },
-      response: okEnv({
-        sourceCurrency: "USD",
-        sourceAmount: "1000.00",
-        targetCurrency: "EUR",
-        targetAmount: "920.00",
-        rate: "0.920000",
-        rateVersion: 1,
-        roundingMode: "HALF_UP",
       }),
     },
     {
@@ -1234,11 +1011,11 @@
         reference: "TXN-20261204-0004",
         transactionType: "CURRENCY_CONVERSION",
         status: "POSTED",
-        sourceCurrency: "USD",
+        sourceCurrency: "HTS",
         sourceAmount: "1000.00",
-        targetCurrency: "EUR",
-        targetAmount: "920.00",
-        rate: "0.920000",
+        targetCurrency: "UMC",
+        targetAmount: "100.000000",
+        rate: "0.100000",
         rateVersion: 1,
         roundingMode: "HALF_UP",
       }),
@@ -1259,7 +1036,7 @@
             status: "POSTED",
             direction: "OUTGOING",
             amount: "2500.00",
-            currency: "USD",
+            currency: "HTS",
             counterparty: { username: "bob", accountNumber: "UM9104827364" },
             createdAt: "2026-12-04T07:00:00Z",
           },
@@ -1304,33 +1081,6 @@
         amount: "150.00",
       }),
     },
-    {
-      service: "payment",
-      method: "POST",
-      path: "/api/v1/admin/ledger/rebuild-projections",
-      summary: "Recompute account_balances from ledger_entries (dry-run drift report or repair=true + reason)",
-      auth: "ADMIN",
-      idempotency: false,
-      admin: true,
-      request: { repair: false, reason: "Nightly integrity verification" },
-      response: okEnv({ accountsScanned: 1284, driftedAccounts: 0, repaired: false }),
-    },
-    {
-      service: "payment",
-      method: "POST",
-      path: "/api/v1/admin/currencies/rates",
-      summary: "Configure new versioned exchange rate (also /admin/currencies, /admin/minting-policies, /admin/stats)",
-      auth: "ADMIN",
-      idempotency: false,
-      admin: true,
-      request: {
-        sourceCurrencyCode: "USD",
-        targetCurrencyCode: "EUR",
-        rate: "0.925000",
-        effectiveFrom: "2026-12-04T08:00:00Z",
-      },
-      response: okEnv({ sourceCurrency: "USD", targetCurrency: "EUR", rate: "0.925000", rateVersion: 2 }),
-    },
 
     // ================= PLATFORM SERVICE (:8083) =================
     {
@@ -1348,27 +1098,6 @@
         expiresIn: 300,
         projectId: "550e8400-e29b-41d4-a716-446655440000",
         scopes: ["accounts:read", "accounts:create", "balances:read", "transfers:create"],
-      }),
-    },
-    {
-      service: "platform",
-      method: "POST",
-      path: "/api/v1/projects",
-      summary: "Create a developer project (also GET /projects, GET/PATCH /projects/{id})",
-      auth: "User JWT (DEVELOPER)",
-      idempotency: false,
-      admin: false,
-      request: {
-        name: "Starlight RPG Economy",
-        slug: "starlight-rpg",
-        description: "In-game virtual marketplace and guild treasury",
-      },
-      response: okEnv({
-        id: "550e8400-e29b-41d4-a716-446655440000",
-        slug: "starlight-rpg",
-        name: "Starlight RPG Economy",
-        status: "ACTIVE",
-        createdAt: "2026-12-04T07:00:00Z",
       }),
     },
     {
@@ -1395,37 +1124,18 @@
       service: "platform",
       method: "POST",
       path: "/api/v1/projects/{id}/accounts",
-      summary: "Create isolated APPLICATION account for a project via Payment internal API",
+      summary: "Create isolated APPLICATION HTS account for a project via Payment internal API",
       auth: "User JWT (DEVELOPER)",
       idempotency: false,
       admin: false,
-      request: { currencyCode: "USD", accountName: "Marketplace Escrow" },
+      request: { currencyCode: "HTS", accountName: "Marketplace Escrow" },
       response: okEnv({
         id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         accountNumber: "UM3028471925",
         accountType: "APPLICATION",
         projectId: "550e8400-e29b-41d4-a716-446655440000",
-        currencyCode: "USD",
+        currencyCode: "HTS",
         status: "ACTIVE",
-      }),
-    },
-    {
-      service: "platform",
-      method: "POST",
-      path: "/api/v1/projects/{id}/oauth-clients",
-      summary: "Register an OAuth2 PKCE client via Identity internal API (GET & DELETE supported)",
-      auth: "User JWT (DEVELOPER)",
-      idempotency: false,
-      admin: false,
-      request: {
-        clientName: "Starlight Web App",
-        redirectUris: ["https://starlight.example.com/auth/callback"],
-        scopes: ["accounts:read", "balances:read", "transfers:create"],
-      },
-      response: okEnv({
-        clientId: "um_oauth_starlight_91a2",
-        redirectUris: ["https://starlight.example.com/auth/callback"],
-        pkceRequired: true,
       }),
     },
     {
@@ -1451,30 +1161,8 @@
     {
       service: "platform",
       method: "GET",
-      path: "/api/v1/projects/{id}/logs",
-      summary: "Inspect per-project API request logs & latency telemetry",
-      auth: "User JWT (DEVELOPER)",
-      idempotency: false,
-      admin: false,
-      response: okEnv(
-        [
-          {
-            requestId: "7e41b2c0-4a8e-4e92-9f21-6c55d0a1f823",
-            method: "POST",
-            path: "/api/v1/transfers",
-            httpStatus: 200,
-            durationMs: 24,
-            createdAt: "2026-12-04T07:00:00Z",
-          },
-        ],
-        { page: 0, size: 20, totalElements: 1, totalPages: 1 }
-      ),
-    },
-    {
-      service: "platform",
-      method: "GET",
       path: "/api/v1/admin/webhooks/deliveries",
-      summary: "Monitor cross-project webhook deliveries & dead-letter queue (also /admin/projects & /admin/api-keys)",
+      summary: "Monitor cross-project webhook deliveries & dead-letter queue",
       auth: "ADMIN",
       idempotency: false,
       admin: true,
@@ -1577,12 +1265,12 @@
       });
 
       if (countEl) {
-        countEl.textContent = "Showing " + filtered.length + " of " + API_ENDPOINTS.length + " documented endpoints";
+        countEl.textContent = "Showing " + filtered.length + " featured endpoints (full 87-path spec in /api/)";
       }
 
       if (filtered.length === 0) {
         listEl.innerHTML =
-          '<div class="card" style="padding:24px;text-align:center;color:var(--text-secondary);">No endpoints match your current filter. Try clearing the search box.</div>';
+          '<div class="card" style="padding:24px;text-align:center;color:var(--text-secondary);">No endpoints match your current filter. Try clearing the search box or opening the <a href="/api/">Unified API Hub</a>.</div>';
         return;
       }
 
@@ -1649,7 +1337,7 @@
           ev.stopPropagation();
           const targetId = btn.getAttribute("data-copy-json");
           const pre = document.getElementById(targetId);
-          if (pre) copyTextToClipboard(pre.textContent || "", btn);
+          if (pre) copyWithChrome(pre.textContent || "", btn);
         });
       });
     }
@@ -1681,42 +1369,9 @@
     renderList();
   }
 
-  /* ------------------------------------------------------------------------
-     5. Code Tabs & Static Copy Buttons
-     ------------------------------------------------------------------------ */
-  function initCodeTabsAndCopy() {
-    const tabs = Array.from(document.querySelectorAll("[data-code-tab]"));
-    const panels = Array.from(document.querySelectorAll("[data-code-panel]"));
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        const key = tab.getAttribute("data-code-tab");
-        tabs.forEach(function (t) {
-          t.classList.toggle("active", t === tab);
-        });
-        panels.forEach(function (p) {
-          p.classList.toggle("active", p.getAttribute("data-code-panel") === key);
-        });
-      });
-    });
-
-    document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const targetId = btn.getAttribute("data-copy-target");
-        const el = document.getElementById(targetId);
-        if (el) copyTextToClipboard(el.textContent || "", btn);
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Boot
-     ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", function () {
-    initThemeAndNav();
     initArchitectureInspector();
     initLedgerSimulator();
     initApiExplorer();
-    initCodeTabsAndCopy();
   });
 })();

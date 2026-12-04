@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Compose &amp; Self-Hosting — UnitMesh</title>
+  <meta name="description" content="Deploy the complete UnitMesh virtual banking network locally with Docker Compose, Sandbox mode, Nginx reverse proxy routing, MySQL 8 isolated schemas, and v1.0.0 compatibility matrix.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="compose">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Docker Compose</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>Self-Hosting &amp; Docker Compose Runtime</h1>
+            <p>
+              <code>unitmesh-compose</code> orchestrates released UnitMesh OCI images alongside MySQL 8 (three isolated schemas), Redis, Mailpit, and an Nginx reverse proxy for local development, sandbox testing, and simple self-hosting.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Nginx Gateway :80</span>
+              <span class="dark-chip emerald mono">Sandbox Mode Included</span>
+              <span class="dark-chip indigo mono">MySQL 8 &bull; Redis &bull; Mailpit</span>
+              <span class="dark-chip mono">OCI Images v1.0.0</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="https://github.com/unitmesh/unitmesh-compose" target="_blank" rel="noopener noreferrer" class="btn btn-primary">GitHub Repo &nearr;</a>
+            <a href="/unitmesh-compose/" class="btn btn-secondary-dark">Repo Docs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="content-grid-2">
+          <div class="card info-card">
+            <h3>First-Time Setup: Blank or Professional Sample Data</h3>
+            <p>All services run privately on <code>unitmesh-net</code> behind one single entry point: <code>unitmesh-edge:80</code> (<code>ghcr.io/unitmesh/unitmesh-edge:1.0.0</code>). Pick <strong>Blank</strong> (Admin + <code>HTS</code> only) or <strong>Sample</strong> (5 demo personas, 5+2 virtual currencies, balanced double-entry ledger history, 2 developer projects &amp; webhooks).</p>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>Interactive Setup Wizard</span>
+                <button type="button" class="copy-btn" data-copy-target="compose-std">Copy</button>
+              </div>
+              <pre id="compose-std"><code>git clone https://github.com/unitmesh/unitmesh-compose.git
+cd unitmesh-compose
+chmod +x scripts/setup.sh
+./scripts/setup.sh                  # Interactive: [1] Blank or [2] Sample
+./scripts/setup.sh --mode blank     # Clean start (Admin + HTS only)
+./scripts/setup.sh --mode sample    # Load ledger-backed sample dataset</code></pre>
+            </div>
+          </div>
+
+          <div class="card info-card">
+            <h3>Docker Network Mode (Zero Host Ports) &amp; Sandbox</h3>
+            <p>Deploying behind an existing Nginx/Traefik on a shared Docker network? Use <code>docker-compose.network.yml</code> — zero host ports exposed; external Nginx forwards to a single upstream: <code>http://unitmesh-edge:80</code>.</p>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>External Docker Network &amp; Sandbox Overlays</span>
+                <button type="button" class="copy-btn" data-copy-target="compose-sbx">Copy</button>
+              </div>
+              <pre id="compose-sbx"><code># Zero host ports — attach unitmesh-edge to your shared Docker network
+docker compose -f docker-compose.yml -f docker-compose.network.yml up -d
+# External Nginx needs only ONE line: proxy_pass http://unitmesh-edge:80;
+
+# Sandbox mode or local sibling source builds
+docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          <h4>Orchestrator-Independent Distribution Contract (REQ-DST-005 &amp; REQ-DST-006)</h4>
+          <p>
+            UnitMesh supplies <strong>source code, independently versioned OCI images, and Docker Compose</strong> only. Kubernetes manifests, Helm charts, Kustomize overlays, ArgoCD applications, and GitOps repositories are explicitly out of scope. Operators deploying to Kubernetes, Nomad, ECS, or ArgoCD build their own manifests directly from each service's documented runtime contract — including independent MySQL hosts, Actuator <code>/actuator/health/liveness</code> &amp; <code>/readiness</code> probes, and optional <code>SPRING_LIQUIBASE_ENABLED=false</code> for separate pre-deployment migrations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Gateway &amp; Compatibility Matrix</div>
+          <h2 class="section-title">Nginx Routes &amp; Verified Service Versions</h2>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nginx Route Prefix</th>
+                  <th>Upstream Service</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">/api/v1/auth/api-key/**, /api/v1/projects/**, /api/v1/admin/projects/**, /api/v1/admin/api-keys/**, /api/v1/admin/webhooks/**, /api/v1/admin/platform/**, /platform/.well-known/jwks.json</td>
+                  <td class="mono">unitmesh-platform-service:8083</td>
+                </tr>
+                <tr>
+                  <td class="mono">/api/v1/auth/**, /api/v1/users/**, /api/v1/oauth/**, /oauth2/**, /.well-known/openid-configuration, /.well-known/jwks.json, /api/v1/admin/users/**, /api/v1/admin/security/**, /api/v1/admin/identity/**</td>
+                  <td class="mono">unitmesh-identity-service:8081</td>
+                </tr>
+                <tr>
+                  <td class="mono">/api/v1/accounts/**, /api/v1/currencies/**, /api/v1/mint/**, /api/v1/burn/**, /api/v1/transfers/**, /api/v1/conversions/**, /api/v1/transactions/**, /api/v1/admin/currencies/**, /api/v1/admin/accounts/**, /api/v1/admin/minting-policies/**, /api/v1/admin/ledger/**, /api/v1/admin/stats, /api/v1/admin/payment/**</td>
+                  <td class="mono">unitmesh-payment-service:8082</td>
+                </tr>
+                <tr>
+                  <td class="mono">/ (and /api/health)</td>
+                  <td class="mono">unitmesh-web:3000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Version</th>
+                  <th>Health Probe</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><a href="/identity/"><code>unitmesh-identity-service</code></a></td><td class="mono">1.0.0</td><td class="mono">/actuator/health/readiness</td></tr>
+                <tr><td><a href="/payment/"><code>unitmesh-payment-service</code></a></td><td class="mono">1.0.0</td><td class="mono">/actuator/health/readiness</td></tr>
+                <tr><td><a href="/platform/"><code>unitmesh-platform-service</code></a></td><td class="mono">1.0.0</td><td class="mono">/actuator/health/readiness</td></tr>
+                <tr><td><a href="/web/"><code>unitmesh-web</code></a></td><td class="mono">1.0.0</td><td class="mono">/api/health</td></tr>
+                <tr><td><code>MySQL</code> (InnoDB, utf8mb4, UTC)</td><td class="mono">8.0.x</td><td class="mono">3 isolated schemas</td></tr>
+                <tr><td><code>Redis</code> (Rate Limiting)</td><td class="mono">7.x</td><td class="mono">redis-cli ping</td></tr>
+                <tr><td><code>Mailpit</code> (Dev SMTP Inbox)</td><td class="mono">latest</td><td class="mono">http://localhost:8025</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+  <script src="../site-chrome.js"></script>
+</body>
+</html>

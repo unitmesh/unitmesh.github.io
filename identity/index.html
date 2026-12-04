@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identity Service (:8081) — UnitMesh</title>
+  <meta name="description" content="UnitMesh Identity Service documentation: global user identities, Argon2id/BCrypt auth, rotating refresh tokens, RBAC, OAuth2 PKCE, RS256 JWKS, 14 owned MySQL 8 tables, and live Swagger UI.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="identity">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Identity Service</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>UnitMesh Identity Service</h1>
+            <p>
+              Global user identities, Argon2id/BCrypt password authentication, rotating refresh tokens with family reuse detection, RBAC roles (<code>USER</code>, <code>DEVELOPER</code>, <code>ADMIN</code>), Spring Authorization Server (OAuth2 Authorization Code + PKCE), and RS256 JWKS key publication.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Port :8081</span>
+              <span class="dark-chip indigo mono">DB: unitmesh_identity (14 tables)</span>
+              <span class="dark-chip emerald mono">30 OpenAPI Paths &bull; 45 Schemas</span>
+              <span class="dark-chip mono">ghcr.io/unitmesh/unitmesh-identity-service:1.0.0</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="#swagger-identity" class="btn btn-primary">Interactive Swagger UI</a>
+            <a href="https://github.com/unitmesh/unitmesh-identity-service" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">GitHub Repo &nearr;</a>
+            <a href="/unitmesh-identity-service/" class="btn btn-ghost-dark">Repo Docs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="content-grid-2">
+          <div class="card info-card">
+            <h3>JWT, JWKS &amp; OAuth2 PKCE Architecture</h3>
+            <ul class="feature-list">
+              <li><strong>RS256 Access Tokens (15 min TTL):</strong> Signed with rotating RSA keys stored in <code>jwt_signing_keys</code> and published at <code>GET /.well-known/jwks.json</code> with a configurable 24h key rotation grace window.</li>
+              <li><strong>Rotating Refresh Tokens (30 day TTL):</strong> Stored hashed in <code>user_sessions</code> grouped by <code>family_id</code>. Presenting a previously rotated refresh token revokes the entire session family and returns <code>401 TOKEN_REUSE_DETECTED</code>.</li>
+              <li><strong>Spring Authorization Server (OAuth2 + PKCE):</strong> Supports delegated third-party access via <code>/oauth2/authorize</code>, <code>/oauth2/token</code>, <code>/.well-known/openid-configuration</code>, and <code>POST /api/v1/oauth/consent</code>.</li>
+              <li><strong>Outbox Events:</strong> Emits <code>identity.user.status_changed</code> on suspension/restoration so Payment Service caches user status locally without synchronous coupling.</li>
+              <li><strong>Strict Boundary:</strong> Never owns accounts, HTS virtual balances, ledger tables, developer projects, or webhooks.</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>14 Owned Tables (<code>unitmesh_identity</code>)</h3>
+            <p>Dedicated MySQL 8 InnoDB schema managed via independent Liquibase changelogs (<code>required</code> &amp; <code>dev</code> contexts). Zero cross-service foreign keys.</p>
+            <div class="tag-list" style="margin-bottom:16px;">
+              <span class="table-tag">users</span>
+              <span class="table-tag">user_profiles</span>
+              <span class="table-tag">roles</span>
+              <span class="table-tag">permissions</span>
+              <span class="table-tag">role_permissions</span>
+              <span class="table-tag">user_roles</span>
+              <span class="table-tag">user_sessions</span>
+              <span class="table-tag">verification_tokens</span>
+              <span class="table-tag">password_reset_tokens</span>
+              <span class="table-tag">oauth_clients</span>
+              <span class="table-tag">oauth_authorizations</span>
+              <span class="table-tag">jwt_signing_keys</span>
+              <span class="table-tag">identity_audit_logs</span>
+              <span class="table-tag">identity_outbox_events</span>
+            </div>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>OpenAPI Codegen (Identity Spec)</span>
+                <button type="button" class="copy-btn" data-copy-target="id-codegen">Copy</button>
+              </div>
+              <pre id="id-codegen"><code>npx openapi-typescript https://unitmesh.github.io/openapi/identity-openapi.yaml \
+  -o src/generated/identity-api.d.ts</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Runtime Contract</div>
+          <h2 class="section-title">Environment Variables &amp; Probes</h2>
+          <p class="section-subtitle">Runs on Eclipse Temurin 21 JRE (Alpine) as non-root <code>unitmesh</code>. Exposes Actuator liveness/readiness probes and Prometheus metrics.</p>
+        </div>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Variable / Endpoint</th>
+                <th>Default / Path</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">SPRING_DATASOURCE_URL</td>
+                <td class="mono">jdbc:mysql://.../unitmesh_identity</td>
+                <td>Dedicated MySQL 8 InnoDB database (UTC, utf8mb4)</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_JWT_ISSUER</td>
+                <td class="mono">http://unitmesh-identity-service:8081</td>
+                <td>RS256 JWT <code>iss</code> claim &amp; OIDC discovery issuer</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_ACCESS_TOKEN_TTL / REFRESH_TOKEN_TTL</td>
+                <td class="mono">PT15M / P30D</td>
+                <td>Access JWT &amp; rotating refresh token lifetimes</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_INTERNAL_SERVICE_TOKEN</td>
+                <td class="mono">(Secret)</td>
+                <td>Authenticates <code>/internal/v1/**</code> &amp; outbox delivery</td>
+              </tr>
+              <tr>
+                <td class="mono">SPRING_LIQUIBASE_ENABLED / CONTEXTS</td>
+                <td class="mono">true / required</td>
+                <td>Set <code>false</code> to run migrations as a pre-deploy job</td>
+              </tr>
+              <tr>
+                <td class="mono">Health &amp; Discovery</td>
+                <td class="mono">/actuator/health/liveness, /readiness, /.well-known/jwks.json</td>
+                <td>Container probes &amp; public RS256 key verification</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="swagger-identity" class="section">
+      <div class="container">
+        <div class="section-header" style="max-width:none;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+            <div>
+              <div class="section-eyebrow">Live OpenAPI 3.0.1 Reference</div>
+              <h2 class="section-title">Identity Service Interactive Swagger UI</h2>
+            </div>
+            <div class="spec-download-group">
+              <a href="../openapi/identity-openapi.yaml" download class="btn-outline">Download YAML</a>
+              <a href="../openapi/identity-openapi.json" download class="btn-outline">Download JSON</a>
+              <a href="/api/?service=identity" class="btn-outline">Open in API Hub &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="swagger-shell">
+          <div class="swagger-shell-bar">
+            <span class="mono">/openapi/identity-openapi.yaml (30 paths &bull; 45 schemas)</span>
+            <span class="mono">Port 8081 &bull; RS256 JWKS</span>
+          </div>
+          <div id="swagger-identity-mount" class="swagger-mount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="../site-chrome.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.UnitMeshChrome) {
+        window.UnitMeshChrome.mountSwagger("swagger-identity-mount", "../openapi/identity-openapi.yaml");
+      }
+    });
+  </script>
+</body>
+</html>

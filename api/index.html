@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified API Hub (87 Paths) — UnitMesh</title>
+  <meta name="description" content="Centralized interactive Swagger UI and OpenAPI 3.0.1 specification hub across UnitMesh Identity (30 paths), Payment (35 paths, HTS), and Platform (26 paths) services.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="api">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Unified API Hub</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>Centralized OpenAPI 3.0.1 &amp; Swagger Hub</h1>
+            <p>
+              Explore every REST, OAuth2, JWKS, and internal endpoint across the UnitMesh network using the real exported OpenAPI 3.0.1 specifications. Switch between the unified Nginx gateway schema or individual service specs, download YAML/JSON, or generate typed clients.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Unified: 87 paths &bull; 150 schemas</span>
+              <span class="dark-chip indigo mono">Identity: 30 paths</span>
+              <span class="dark-chip emerald mono">Payment (HTS): 35 paths</span>
+              <span class="dark-chip mono">Platform: 26 paths</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="/sdks/" class="btn btn-secondary-dark">Official SDKs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Service Switcher & Download Bar -->
+        <div class="card spec-toolbar">
+          <div class="spec-toolbar-row">
+            <div class="api-tabs" role="tablist" aria-label="Select OpenAPI Specification">
+              <button type="button" class="filter-tab active" data-spec-key="all" role="tab" aria-selected="true">All Services (Unified &middot; 87 paths)</button>
+              <button type="button" class="filter-tab" data-spec-key="identity" role="tab" aria-selected="false">Identity Service (30 paths)</button>
+              <button type="button" class="filter-tab" data-spec-key="payment" role="tab" aria-selected="false">Payment Service (35 paths)</button>
+              <button type="button" class="filter-tab" data-spec-key="platform" role="tab" aria-selected="false">Platform Service (26 paths)</button>
+            </div>
+
+            <div class="spec-download-group">
+              <a id="specDownloadYaml" href="../openapi/unitmesh-all-openapi.yaml" download class="btn-outline">Download YAML</a>
+              <a id="specDownloadJson" href="../openapi/unitmesh-all-openapi.json" download class="btn-outline">Download JSON</a>
+              <a id="specOpenRaw" href="../openapi/unitmesh-all-openapi.yaml" target="_blank" rel="noopener noreferrer" class="btn-outline">Open Raw Spec &nearr;</a>
+            </div>
+          </div>
+
+          <!-- OpenAPI Codegen CLI Bar -->
+          <div>
+            <div class="code-tabs" role="tablist" aria-label="OpenAPI Codegen CLI commands" style="margin-bottom:10px;">
+              <button type="button" class="code-tab active" data-tab-group="hub-codegen" data-code-tab="ts">TypeScript (openapi-typescript)</button>
+              <button type="button" class="code-tab" data-tab-group="hub-codegen" data-code-tab="ts-fetch">TypeScript Fetch Client</button>
+              <button type="button" class="code-tab" data-tab-group="hub-codegen" data-code-tab="java">Java 21 Native Client</button>
+              <button type="button" class="code-tab" data-tab-group="hub-codegen" data-code-tab="spring">Spring Boot 3 Interfaces</button>
+            </div>
+
+            <div class="code-panel active" data-tab-group="hub-codegen" data-code-panel="ts">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Generate TypeScript Types from Active Spec</span>
+                  <button type="button" class="copy-btn" data-copy-target="cli-ts">Copy</button>
+                </div>
+                <pre id="cli-ts"><code>npx openapi-typescript https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml -o src/generated/unitmesh-api.d.ts</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" data-tab-group="hub-codegen" data-code-panel="ts-fetch">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>OpenAPI Generator CLI — TypeScript Fetch</span>
+                  <button type="button" class="copy-btn" data-copy-target="cli-ts-fetch">Copy</button>
+                </div>
+                <pre id="cli-ts-fetch"><code>npx @openapitools/openapi-generator-cli generate \
+  -i https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml \
+  -g typescript-fetch -o ./generated/unitmesh-ts</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" data-tab-group="hub-codegen" data-code-panel="java">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>OpenAPI Generator CLI — Java 21 Native HttpClient + Jackson</span>
+                  <button type="button" class="copy-btn" data-copy-target="cli-java">Copy</button>
+                </div>
+                <pre id="cli-java"><code>npx @openapitools/openapi-generator-cli generate \
+  -i https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml \
+  -g java --library native \
+  --additional-properties=useJakartaEe=true,dateLibrary=java8,serializationLibrary=jackson \
+  -o ./generated/unitmesh-java</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" data-tab-group="hub-codegen" data-code-panel="spring">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>OpenAPI Generator CLI — Spring Boot 3 API Interfaces</span>
+                  <button type="button" class="copy-btn" data-copy-target="cli-spring">Copy</button>
+                </div>
+                <pre id="cli-spring"><code>npx @openapitools/openapi-generator-cli generate \
+  -i https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml \
+  -g spring --additional-properties=useSpringBoot3=true,interfaceOnly=true \
+  -o ./generated/unitmesh-spring</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded Swagger UI Shell -->
+        <div class="swagger-shell">
+          <div class="swagger-shell-bar">
+            <span id="swaggerActiveLabel" class="mono">Loaded: /openapi/unitmesh-all-openapi.yaml (87 paths &bull; 150 schemas)</span>
+            <span class="mono">Swagger UI v5 &bull; OpenAPI 3.0.1</span>
+          </div>
+          <div id="swagger-hub-mount" class="swagger-mount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="../site-chrome.js"></script>
+  <script>
+    (function () {
+      var SPECS = {
+        all: {
+          label: "Loaded: /openapi/unitmesh-all-openapi.yaml (87 paths • 150 schemas)",
+          yaml: "../openapi/unitmesh-all-openapi.yaml",
+          json: "../openapi/unitmesh-all-openapi.json",
+          publicYaml: "https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml",
+          outName: "unitmesh-all"
+        },
+        identity: {
+          label: "Loaded: /openapi/identity-openapi.yaml (30 paths • 45 schemas)",
+          yaml: "../openapi/identity-openapi.yaml",
+          json: "../openapi/identity-openapi.json",
+          publicYaml: "https://unitmesh.github.io/openapi/identity-openapi.yaml",
+          outName: "unitmesh-identity"
+        },
+        payment: {
+          label: "Loaded: /openapi/payment-openapi.yaml (35 paths • 66 schemas • 100% HTS)",
+          yaml: "../openapi/payment-openapi.yaml",
+          json: "../openapi/payment-openapi.json",
+          publicYaml: "https://unitmesh.github.io/openapi/payment-openapi.yaml",
+          outName: "unitmesh-payment"
+        },
+        platform: {
+          label: "Loaded: /openapi/platform-openapi.yaml (26 paths • 39 schemas)",
+          yaml: "../openapi/platform-openapi.yaml",
+          json: "../openapi/platform-openapi.json",
+          publicYaml: "https://unitmesh.github.io/openapi/platform-openapi.yaml",
+          outName: "unitmesh-platform"
+        }
+      };
+
+      function selectSpec(key, pushUrl) {
+        var s = SPECS[key] || SPECS.all;
+        document.querySelectorAll("[data-spec-key]").forEach(function (btn) {
+          var active = btn.getAttribute("data-spec-key") === key;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        document.getElementById("specDownloadYaml").href = s.yaml;
+        document.getElementById("specDownloadJson").href = s.json;
+        document.getElementById("specOpenRaw").href = s.yaml;
+        document.getElementById("swaggerActiveLabel").textContent = s.label;
+
+        document.getElementById("cli-ts").textContent =
+          "npx openapi-typescript " + s.publicYaml + " -o src/generated/" + s.outName + ".d.ts";
+        document.getElementById("cli-ts-fetch").textContent =
+          "npx @openapitools/openapi-generator-cli generate \\\n  -i " + s.publicYaml + " \\\n  -g typescript-fetch -o ./generated/" + s.outName + "-ts";
+        document.getElementById("cli-java").textContent =
+          "npx @openapitools/openapi-generator-cli generate \\\n  -i " + s.publicYaml + " \\\n  -g java --library native \\\n  --additional-properties=useJakartaEe=true,dateLibrary=java8,serializationLibrary=jackson \\\n  -o ./generated/" + s.outName + "-java";
+        document.getElementById("cli-spring").textContent =
+          "npx @openapitools/openapi-generator-cli generate \\\n  -i " + s.publicYaml + " \\\n  -g spring --additional-properties=useSpringBoot3=true,interfaceOnly=true \\\n  -o ./generated/" + s.outName + "-spring";
+
+        if (window.UnitMeshChrome) {
+          window.UnitMeshChrome.mountSwagger("swagger-hub-mount", s.yaml);
+        }
+
+        if (pushUrl && window.history && window.history.replaceState) {
+          var url = key === "all" ? window.location.pathname : window.location.pathname + "?service=" + encodeURIComponent(key);
+          window.history.replaceState(null, "", url);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-spec-key]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectSpec(btn.getAttribute("data-spec-key"), true);
+          });
+        });
+
+        var params = new URLSearchParams(window.location.search);
+        var initial = params.get("service");
+        selectSpec(SPECS[initial] ? initial : "all", false);
+      });
+    })();
+  </script>
+</body>
+</html>

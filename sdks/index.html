@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official SDKs (TypeScript &amp; Java 21) — UnitMesh</title>
+  <meta name="description" content="Official OpenAPI-generated UnitMesh SDKs for TypeScript (@unitmesh/sdk) and Java 21 (io.unitmesh:unitmesh-sdk) with HTS decimal string precision, Project JWT caching, and HMAC-SHA256 webhook verification.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="sdks">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Official SDKs</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>Official OpenAPI-Generated SDKs</h1>
+            <p>
+              Both official UnitMesh SDKs generate strongly-typed models directly from the published OpenAPI 3.0.1 contracts, handle automatic API Key &rarr; 5-minute Project JWT exchange, enforce plain decimal string amounts for <strong>HTS</strong> virtual units, and include constant-time HMAC-SHA256 webhook verifiers.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">@unitmesh/sdk (TypeScript)</span>
+              <span class="dark-chip indigo mono">io.unitmesh:unitmesh-sdk (Java 21)</span>
+              <span class="dark-chip emerald mono">HMAC-SHA256 Webhook Verifier</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="/api/" class="btn btn-primary">Browse OpenAPI Specs</a>
+            <a href="https://github.com/unitmesh/unitmesh-sdk-ts" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">TS Repo &nearr;</a>
+            <a href="https://github.com/unitmesh/unitmesh-sdk-java" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">Java Repo &nearr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TypeScript SDK -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">TypeScript / Node 20+ / Edge</div>
+          <h2 class="section-title"><code>@unitmesh/sdk</code> + <code>openapi-typescript</code></h2>
+          <p class="section-subtitle">
+            Zero-runtime-dependency Fetch client backed by types generated directly from <code>unitmesh-all-openapi.yaml</code> via <code>openapi-typescript</code>.
+          </p>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>Install &amp; Regenerate Types from OpenAPI</span>
+              <button type="button" class="copy-btn" data-copy-target="sdk-ts-install">Copy</button>
+            </div>
+            <pre id="sdk-ts-install"><code># Install official SDK
+npm install @unitmesh/sdk
+
+# Regenerate OpenAPI types directly from UnitMesh specs
+npx openapi-typescript \
+  https://unitmesh.github.io/openapi/unitmesh-all-openapi.yaml \
+  -o src/generated/unitmesh-openapi.d.ts</code></pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>Mint &amp; Transfer HTS with Automatic Project JWT</span>
+              <button type="button" class="copy-btn" data-copy-target="sdk-ts-usage">Copy</button>
+            </div>
+            <pre id="sdk-ts-usage"><code>import { UnitMeshClient } from "@unitmesh/sdk";
+
+const client = new UnitMeshClient({
+  baseUrl: "http://localhost",
+  apiKey: process.env.UNITMESH_API_KEY!,
+});
+
+// Create an APPLICATION account denominated in HTS
+const acct = await client.accounts.create({
+  currencyCode: "HTS",
+  accountName: "Guild Treasury HTS",
+});
+
+// Idempotent transfer in HTS (plain decimal string)
+const tx = await client.transfers.create(
+  {
+    fromAccountId: acct.data.id,
+    toAccountNumber: "UM9104827364",
+    amount: "2500.00",
+    currency: "HTS",
+    description: "Season reward payout",
+  },
+  { idempotencyKey: "season-payout-2026-0042" }
+);
+
+console.log(tx.data.reference, tx.data.status);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Java 21 SDK -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Java 21 LTS &bull; Maven</div>
+          <h2 class="section-title"><code>io.unitmesh:unitmesh-sdk</code> + <code>openapi-generator-maven-plugin</code></h2>
+          <p class="section-subtitle">
+            Generates native <code>java.net.http.HttpClient</code> + Jackson API clients for Identity, Payment, and Platform specs during Maven build, wrapped with fluent builders and exact <code>BigDecimal</code> serialization.
+          </p>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>pom.xml Dependency &amp; Codegen Plugin</span>
+              <button type="button" class="copy-btn" data-copy-target="sdk-java-pom">Copy</button>
+            </div>
+            <pre id="sdk-java-pom"><code>&lt;dependency&gt;
+  &lt;groupId&gt;io.unitmesh&lt;/groupId&gt;
+  &lt;artifactId&gt;unitmesh-sdk&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+&lt;/dependency&gt;
+
+&lt;!-- Inside unitmesh-sdk-java, openapi-generator-maven-plugin generates:
+     io.unitmesh.sdk.generated.identity.{api,model}
+     io.unitmesh.sdk.generated.payment.{api,model}
+     io.unitmesh.sdk.generated.platform.{api,model}
+     using library=native (Java 21 HttpClient + Jackson) --&gt;</code></pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>Java 21 HTS Transfer &amp; Conversion Quote</span>
+              <button type="button" class="copy-btn" data-copy-target="sdk-java-usage">Copy</button>
+            </div>
+            <pre id="sdk-java-usage"><code>import io.unitmesh.sdk.UnitMeshClient;
+import io.unitmesh.sdk.model.TransferRequest;
+import java.math.BigDecimal;
+
+UnitMeshClient client = UnitMeshClient.builder()
+    .baseUrl("http://localhost")
+    .apiKey(System.getenv("UNITMESH_API_KEY"))
+    .build();
+
+var req = TransferRequest.builder()
+    .fromAccountId("a1b2c3d4-e5f6-4789-a012-3456789abcde")
+    .toAccountNumber("UM9104827364")
+    .amount(new BigDecimal("2500.00"))
+    .currency("HTS")
+    .description("Marketplace escrow settlement")
+    .build();
+
+var res = client.transfers().create(req, "escrow-2026-0091");
+System.out.println(res.data().reference());</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HMAC-SHA256 Webhook Verification -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Cryptographic Verification</div>
+          <h2 class="section-title">HMAC-SHA256 Webhook Signature Verification</h2>
+          <p class="section-subtitle">
+            Always verify <code>X-UnitMesh-Signature</code> computed over <code>${timestamp}.${eventId}.${rawBody}</code> using constant-time comparison and enforce a 5-minute replay window on <code>X-UnitMesh-Timestamp</code>.
+          </p>
+        </div>
+
+        <div class="content-grid-2">
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>TypeScript (@unitmesh/sdk)</span>
+              <button type="button" class="copy-btn" data-copy-target="wh-ts">Copy</button>
+            </div>
+            <pre id="wh-ts"><code>import { verifyWebhookSignature } from "@unitmesh/sdk";
+
+const ok = verifyWebhookSignature({
+  rawBody,
+  signature: req.headers["x-unitmesh-signature"] as string,
+  timestamp: req.headers["x-unitmesh-timestamp"] as string,
+  eventId: req.headers["x-unitmesh-event-id"] as string,
+  secret: process.env.UNITMESH_WEBHOOK_SECRET!,
+  toleranceSeconds: 300,
+});
+if (!ok) return res.status(401).end();</code></pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-header">
+              <span>Java 21 (io.unitmesh:unitmesh-sdk)</span>
+              <button type="button" class="copy-btn" data-copy-target="wh-java">Copy</button>
+            </div>
+            <pre id="wh-java"><code>import io.unitmesh.sdk.webhook.WebhookVerifier;
+import java.time.Duration;
+
+boolean ok = WebhookVerifier.verify(
+    rawBody,
+    request.getHeader("X-UnitMesh-Signature"),
+    request.getHeader("X-UnitMesh-Timestamp"),
+    request.getHeader("X-UnitMesh-Event-Id"),
+    System.getenv("UNITMESH_WEBHOOK_SECRET"),
+    Duration.ofMinutes(5)
+);
+if (!ok) throw new SecurityException("Invalid UnitMesh webhook signature");</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+  <script src="../site-chrome.js"></script>
+</body>
+</html>

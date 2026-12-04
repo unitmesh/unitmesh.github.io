@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Service (:8082) — UnitMesh HTS Ledger</title>
+  <meta name="description" content="UnitMesh Payment Service documentation: immutable MySQL 8 double-entry ledger, DECIMAL(38,18) precision, UnitMesh HTS (Hỗ Trợ Số) virtual currencies, 14 owned tables, and live Swagger UI.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-active="payment">
+  <div id="unitmesh-header"></div>
+
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Payment Service</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>UnitMesh Payment Service &amp; HTS Ledger</h1>
+            <p>
+              The atomic financial core of UnitMesh. Owns personal &amp; application accounts, <strong>HTS</strong> (<em>H&#7895; Tr&#7907; S&#7889;</em>) and custom virtual currencies, versioned exchange rates, minting policies, transfers, 4-leg <code>FX_POSITION</code> conversions, burns, reversals, and the immutable double-entry ledger inside one MySQL 8 ACID boundary.
+            </p>
+            <div class="sub-hero-meta">
+              <span class="dark-chip cyan mono">Port :8082</span>
+              <span class="dark-chip emerald mono">Base Unit: HTS (H&#7895; Tr&#7907; S&#7889;)</span>
+              <span class="dark-chip indigo mono">DB: unitmesh_payment (14 tables)</span>
+              <span class="dark-chip mono">35 OpenAPI Paths &bull; 66 Schemas</span>
+            </div>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="#swagger-payment" class="btn btn-primary">Interactive Swagger UI</a>
+            <a href="https://github.com/unitmesh/unitmesh-payment-service" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-dark">GitHub Repo &nearr;</a>
+            <a href="/unitmesh-payment-service/" class="btn btn-ghost-dark">Repo Docs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="content-grid-2">
+          <div class="card info-card">
+            <h3>Double-Entry Ledger Invariants</h3>
+            <ul class="feature-list">
+              <li><strong>Single Posting Path:</strong> Every balance mutation routes exclusively through <code>LedgerPostingService</code> — no controller or job may mutate <code>account_balances</code> directly.</li>
+              <li><strong>Per-Currency Balance Invariant:</strong> Every <code>POSTED</code> transaction asserts <code>&Sigma; DEBIT == &Sigma; CREDIT</code> per currency with strictly positive entry amounts.</li>
+              <li><strong>Exact Fixed-Point Precision:</strong> All amounts and rates use SQL <code>DECIMAL(38,18)</code>, Java <code>BigDecimal</code>, and plain JSON decimal strings (never floats).</li>
+              <li><strong>Deterministic Row Locking:</strong> Locks affected <code>account_balances</code> with <code>SELECT ... FOR UPDATE</code> in ascending <code>account_id</code> order, backed by <code>CHECK (available_balance &gt;= 0)</code> on user accounts.</li>
+              <li><strong>Single-Transaction Idempotency &amp; Outbox:</strong> Writes <code>ledger_entries</code>, projections, <code>idempotency_records</code>, and <code>payment_outbox_events</code> in one atomic commit.</li>
+              <li><strong>4-Leg FX_POSITION Conversions:</strong> Debits source account &rarr; credits <code>FX_POSITION(src)</code>, debits <code>FX_POSITION(dst)</code> &rarr; credits target account using versioned rates and <code>HALF_UP</code> rounding.</li>
+            </ul>
+          </div>
+
+          <div class="card info-card">
+            <h3>14 Owned Tables (<code>unitmesh_payment</code>)</h3>
+            <p>Dedicated MySQL 8 InnoDB database. Validates Identity User JWTs and Platform Project JWTs locally via cached JWKS — stays operational even if Platform is temporarily offline.</p>
+            <div class="tag-list" style="margin-bottom:16px;">
+              <span class="table-tag">currencies</span>
+              <span class="table-tag">currency_rate_versions</span>
+              <span class="table-tag">currency_exchange_rates</span>
+              <span class="table-tag">accounts</span>
+              <span class="table-tag">account_balances</span>
+              <span class="table-tag">ledger_accounts</span>
+              <span class="table-tag">ledger_transactions</span>
+              <span class="table-tag">ledger_entries</span>
+              <span class="table-tag">idempotency_records</span>
+              <span class="table-tag">minting_policies</span>
+              <span class="table-tag">payment_audit_logs</span>
+              <span class="table-tag">payment_outbox_events</span>
+              <span class="table-tag">consumed_integration_events</span>
+              <span class="table-tag">user_status_cache</span>
+            </div>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>OpenAPI Codegen (Payment Spec — 100% HTS)</span>
+                <button type="button" class="copy-btn" data-copy-target="pay-codegen">Copy</button>
+              </div>
+              <pre id="pay-codegen"><code>npx openapi-typescript https://unitmesh.github.io/openapi/payment-openapi.yaml \
+  -o src/generated/payment-api.d.ts</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HTS Virtual Currencies Table -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">100% Virtual Accounting Units &bull; Zero Fiat</div>
+          <h2 class="section-title">UnitMesh HTS (H&#7895; Tr&#7907; S&#7889;) &amp; System Virtual Currencies</h2>
+          <p class="section-subtitle">
+            UnitMesh intentionally excludes real-world fiat currencies. <strong>HTS</strong> (<em>H&#7895; Tr&#7907; S&#7889;</em>) is the canonical base virtual accounting unit, alongside four seeded virtual system units and unlimited user-defined custom currencies.
+          </p>
+        </div>
+
+        <div class="card table-card" style="margin-bottom:24px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Virtual Unit Name</th>
+                <th>Type</th>
+                <th>Decimal Places</th>
+                <th>Reference Rate vs HTS</th>
+                <th>Primary Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono"><strong>HTS</strong></td>
+                <td>UnitMesh HTS (<em>H&#7895; Tr&#7907; S&#7889;</em>)</td>
+                <td><span class="meta-chip emerald">BASE SYSTEM</span></td>
+                <td class="mono">2</td>
+                <td class="mono">1.00 HTS (Base)</td>
+                <td>Canonical platform base accounting unit &amp; conversion pivot</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>UMC</strong></td>
+                <td>UnitMesh Coin</td>
+                <td><span class="meta-chip cyan">SYSTEM</span></td>
+                <td class="mono">6</td>
+                <td class="mono">1 UMC = 10.00 HTS</td>
+                <td>High-precision micro-accounting, AI agent metering &amp; API quotas</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>UMX</strong></td>
+                <td>UnitMesh Credit</td>
+                <td><span class="meta-chip cyan">SYSTEM</span></td>
+                <td class="mono">2</td>
+                <td class="mono">1 UMX = 1.00 HTS</td>
+                <td>1:1 virtual credits for SaaS billing sandboxes &amp; escrow flows</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>UMP</strong></td>
+                <td>UnitMesh Point</td>
+                <td><span class="meta-chip cyan">SYSTEM</span></td>
+                <td class="mono">0</td>
+                <td class="mono">1 UMP = 0.01 HTS</td>
+                <td>Integer loyalty points, community rewards &amp; game economies</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>UMT</strong></td>
+                <td>UnitMesh Token</td>
+                <td><span class="meta-chip cyan">SYSTEM</span></td>
+                <td class="mono">4</td>
+                <td class="mono">1 UMT = 2.50 HTS</td>
+                <td>Fractional virtual vouchers &amp; marketplace settlement units</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Runtime Contract -->
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Runtime Variable</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">UNITMESH_BOOTSTRAP_BASE_CURRENCY</td>
+                <td class="mono">HTS</td>
+                <td>Base virtual currency code bootstrapped on first run (locked once first tx posts)</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_IDENTITY_JWKS_URL</td>
+                <td class="mono">http://unitmesh-identity-service:8081/.well-known/jwks.json</td>
+                <td>Cached RS256 JWKS for User &amp; OAuth2 Delegated JWT validation</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_PLATFORM_JWKS_URL</td>
+                <td class="mono">http://unitmesh-platform-service:8083/.well-known/jwks.json</td>
+                <td>Cached RS256 JWKS for 5-min Project JWT validation (zero raw API keys)</td>
+              </tr>
+              <tr>
+                <td class="mono">UNITMESH_RATE_LIMIT_MONEY_RPM</td>
+                <td class="mono">120</td>
+                <td>Per-principal Redis token-bucket rate limit on money mutations</td>
+              </tr>
+              <tr>
+                <td class="mono">Micrometer Metrics</td>
+                <td class="mono">/actuator/prometheus</td>
+                <td><code>unitmesh.ledger.posting.latency</code>, <code>posting.failures</code>, <code>idempotency.hits</code>, <code>ratelimit.rejects</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="swagger-payment" class="section">
+      <div class="container">
+        <div class="section-header" style="max-width:none;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+            <div>
+              <div class="section-eyebrow">Live OpenAPI 3.0.1 Reference</div>
+              <h2 class="section-title">Payment Service Interactive Swagger UI</h2>
+            </div>
+            <div class="spec-download-group">
+              <a href="../openapi/payment-openapi.yaml" download class="btn-outline">Download YAML</a>
+              <a href="../openapi/payment-openapi.json" download class="btn-outline">Download JSON</a>
+              <a href="/api/?service=payment" class="btn-outline">Open in API Hub &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="swagger-shell">
+          <div class="swagger-shell-bar">
+            <span class="mono">/openapi/payment-openapi.yaml (35 paths &bull; 66 schemas &bull; 100% HTS)</span>
+            <span class="mono">Port 8082 &bull; Double-Entry ACID</span>
+          </div>
+          <div id="swagger-payment-mount" class="swagger-mount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unitmesh-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="../site-chrome.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.UnitMeshChrome) {
+        window.UnitMeshChrome.mountSwagger("swagger-payment-mount", "../openapi/payment-openapi.yaml");
+      }
+    });
+  </script>
+</body>
+</html>
