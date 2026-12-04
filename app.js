@@ -28,7 +28,7 @@
         if (/true|false|null/.test(match)) return '<span class="tok-bool">' + match + "</span>";
         return '<span class="tok-num">' + match + "</span>";
       }
-    );
+  );
   }
 
   function copyWithChrome(text, btn) {
@@ -50,7 +50,7 @@
       database: "unitmesh_payment (14 tables) + Redis",
       image: "ghcr.io/unitmesh/unitmesh-payment-service:1.0.0",
       description:
-        "Owns every balance-changing financial domain inside a single local ACID MySQL transaction boundary. Standardized on UnitMesh HTS (Hỗ Trợ Số) plus UMC, UMX, UMP, UMT, and custom currencies with DECIMAL(38,18) precision and ascending row locks.",
+        "Owns every balance-changing financial domain inside a single local ACID MySQL transaction boundary. Standardized on UnitMesh HTS plus UMC, UMX, UMP, UMT, and custom currencies with DECIMAL(38,18) precision and ascending row locks.",
       boundary:
         "Does NOT own user passwords, sessions, OAuth grants, raw API keys, or external webhook delivery workers.",
       tables: [
@@ -452,7 +452,7 @@
               " " +
               acct.currency +
               " available (CHECK available_balance >= 0 prevented negative balance). Zero entries written."
-          );
+        );
           return false;
         }
       }
@@ -534,7 +534,7 @@
           escapeHtml(a.currency) +
           "</div>" +
           "</div>"
-        );
+      );
       }
 
       userBalancesEl.innerHTML = accounts
@@ -579,7 +579,7 @@
             escapeHtml(formatUnits(c, ccy)) +
             (ok ? " &#10003;" : " &#10007;") +
             "</span>"
-          );
+        );
         })
         .join("");
 
@@ -603,7 +603,7 @@
                 escapeHtml(e.currency) +
                 "</td>" +
                 "</tr>"
-              );
+            );
             })
             .join("");
 
@@ -625,7 +625,7 @@
             (tx.extraNote ? " &bull; " + escapeHtml(tx.extraNote) : "") +
             "  </div>" +
             "</article>"
-          );
+        );
         })
         .join("");
     }
@@ -1042,7 +1042,7 @@
           },
         ],
         { page: 0, size: 20, totalElements: 42, totalPages: 3 }
-      ),
+    ),
     },
     {
       service: "payment",
@@ -1178,7 +1178,7 @@
           },
         ],
         { page: 0, size: 20, totalElements: 1, totalPages: 1 }
-      ),
+    ),
     },
   ];
 
@@ -1320,7 +1320,7 @@
             '    <div class="api-json-grid">' + reqBlock + respBlock + "</div>" +
             "  </div>" +
             "</div>"
-          );
+        );
         })
         .join("");
 

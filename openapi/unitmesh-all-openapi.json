@@ -3,7 +3,7 @@
   "info": {
     "title": "UnitMesh Unified Platform API",
     "version": "1.0.0",
-    "description": "Unified OpenAPI 3.0.1 specification aggregating UnitMesh Identity Service, Payment Service (Immutable Double-Entry Ledger & UnitMesh HTS Virtual Currency), and Platform Service (Developer Projects, API Keys, JWKS & HMAC-SHA256 Webhooks).\n\n**Virtual Units Disclaimer:** All balances represent non-redeemable UnitMesh virtual units anchored on **HTS (UnitMesh HTS — Hỗ Trợ Số)** with zero real-world monetary value.",
+    "description": "Unified OpenAPI 3.0.1 specification aggregating UnitMesh Identity Service, Payment Service (Immutable Double-Entry Ledger & UnitMesh HTS Virtual Currency), and Platform Service (Developer Projects, API Keys, JWKS & HMAC-SHA256 Webhooks).\n\n**Virtual Units Disclaimer:** All balances represent non-redeemable UnitMesh virtual units anchored on **HTS (UnitMesh HTS)** with zero real-world monetary value.",
     "contact": {
       "name": "UnitMesh",
       "url": "https://unitmesh.github.io"
