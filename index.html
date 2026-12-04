@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnitMesh — Global Virtual Banking &amp; Open Payment Infrastructure</title>
+  <meta name="description" content="Open-source virtual banking infrastructure featuring global identities, immutable MySQL 8 double-entry ledger (DECIMAL 38,18), custom currencies, OAuth2, scoped API keys, and HMAC-signed webhooks.">
+  <meta name="theme-color" content="#0B1220">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://unitmesh.github.io/">
+  <meta property="og:title" content="UnitMesh — Global Virtual Banking & Open Payment Infrastructure">
+  <meta property="og:description" content="Independently deployable Java 21 / Spring Boot 3 microservices, immutable double-entry ledger, custom currencies, official SDKs, and self-hosted Docker Compose runtime.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="canonical" href="https://unitmesh.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("unitmesh-theme");
+        var theme = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="UnitMesh Home">
+        <img src="favicon.svg" alt="" width="30" height="30">
+        <span>UnitMesh</span>
+        <span class="brand-badge mono">v1.0.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#ledger-simulator" class="nav-link">Ledger Simulator</a>
+        <a href="#api-reference" class="nav-link">API Reference</a>
+        <a href="#sdks-webhooks" class="nav-link">SDKs &amp; Webhooks</a>
+        <a href="#self-hosting" class="nav-link">Self-Hosting</a>
+        <a href="#ecosystem" class="nav-link">Ecosystem</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="https://github.com/unitmesh" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="UnitMesh on GitHub" title="GitHub Organization">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+      <a href="#architecture" class="nav-link">Architecture</a>
+      <a href="#ledger-simulator" class="nav-link">Ledger Simulator</a>
+      <a href="#api-reference" class="nav-link">API Reference</a>
+      <a href="#sdks-webhooks" class="nav-link">SDKs &amp; Webhooks</a>
+      <a href="#self-hosting" class="nav-link">Self-Hosting</a>
+      <a href="#ecosystem" class="nav-link">Ecosystem</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-mesh-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="meshGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(56, 189, 248, 0.08)" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="meshFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="gridMask">
+              <rect width="1440" height="720" fill="url(#meshFade)"/>
+            </mask>
+          </defs>
+          <rect width="1440" height="720" fill="url(#meshGrid)" mask="url(#gridMask)"/>
+          <g stroke="rgba(99, 102, 241, 0.22)" stroke-width="1" fill="none">
+            <path d="M90 120 L310 210 L580 140 L920 260 L1280 150"/>
+            <path d="M180 510 L460 390 L790 460 L1140 340 L1380 420"/>
+          </g>
+          <g fill="#38BDF8" fill-opacity="0.45">
+            <circle cx="310" cy="210" r="3"/>
+            <circle cx="580" cy="140" r="3"/>
+            <circle cx="920" cy="260" r="3.5"/>
+            <circle cx="1140" cy="340" r="3"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span class="hero-pill-dot" aria-hidden="true"></span>
+            <span>Non-Redeemable Virtual Units &bull; Open-Source MIT &bull; Contract v1.0.0</span>
+          </div>
+          <h1>Global Virtual Banking &amp; <span class="hero-gradient-text">Open Payment Infrastructure</span></h1>
+          <p class="hero-lead">
+            UnitMesh is a production-grade virtual banking platform built for developers, games, SaaS economies, communities, and AI agents. Powered by Java 21, Spring Boot 3, an immutable MySQL 8 double-entry ledger, custom currencies, OAuth2 delegation, and HMAC-signed webhooks.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#self-hosting" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Quickstart with Docker Compose
+            </a>
+            <a href="#api-reference" class="btn btn-secondary-dark">Explore API Reference</a>
+            <a href="https://github.com/unitmesh" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-dark">GitHub Organization &rarr;</a>
+          </div>
+
+          <div class="hero-guarantees">
+            <div class="hero-guarantee-item">
+              <code>DECIMAL(38,18)</code>
+              <span>Zero floating-point math</span>
+            </div>
+            <div class="hero-guarantee-item">
+              <code>&Sigma; DEBIT == &Sigma; CREDIT</code>
+              <span>Per-currency ledger invariant</span>
+            </div>
+            <div class="hero-guarantee-item">
+              <code>SELECT ... FOR UPDATE</code>
+              <span>Ascending ID lock ordering</span>
+            </div>
+            <div class="hero-guarantee-item">
+              <code>3 Isolated DBs</code>
+              <span>Zero cross-service FKs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card" aria-label="Sample Idempotent Transfer API Response">
+          <div class="hero-card-bar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="hero-card-title mono">POST /api/v1/transfers &bull; Idempotency-Key</span>
+          </div>
+          <pre class="hero-card-body"><code><span class="tok-comment">// Atomic double-entry transfer (plain decimal strings)</span>
+{
+  <span class="tok-key">"success"</span>: <span class="tok-bool">true</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"reference"</span>: <span class="tok-str">"TXN-20261204-8F3A19C2"</span>,
+    <span class="tok-key">"transactionType"</span>: <span class="tok-str">"TRANSFER"</span>,
+    <span class="tok-key">"status"</span>: <span class="tok-str">"POSTED"</span>,
+    <span class="tok-key">"currency"</span>: <span class="tok-str">"USD"</span>,
+    <span class="tok-key">"amount"</span>: <span class="tok-str">"2500.00"</span>,
+    <span class="tok-key">"fromAccountNumber"</span>: <span class="tok-str">"UM4829103741"</span>,
+    <span class="tok-key">"toAccountNumber"</span>: <span class="tok-str">"UM9104827364"</span>,
+    <span class="tok-key">"entries"</span>: [
+      { <span class="tok-key">"entryType"</span>: <span class="tok-str">"DEBIT"</span>,  <span class="tok-key">"amount"</span>: <span class="tok-str">"2500.00"</span> },
+      { <span class="tok-key">"entryType"</span>: <span class="tok-str">"CREDIT"</span>, <span class="tok-key">"amount"</span>: <span class="tok-str">"2500.00"</span> }
+    ]
+  },
+  <span class="tok-key">"meta"</span>: {
+    <span class="tok-key">"requestId"</span>: <span class="tok-str">"7e41b2c0-4a8e-4e92-9f21-6c55d0a1f823"</span>,
+    <span class="tok-key">"timestamp"</span>: <span class="tok-str">"2026-12-04T07:00:00Z"</span>
+  },
+  <span class="tok-key">"error"</span>: <span class="tok-bool">null</span>
+}</code></pre>
+          <div class="hero-card-footer mono">
+            <span>&#10003; Committed in 1 MySQL ACID tx + Outbox persisted</span>
+            <span>HTTP 200 OK</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ARCHITECTURE & SERVICE BOUNDARIES -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Service Boundaries &amp; Data Isolation</div>
+          <h2 class="section-title">Interactive Architecture Blueprint</h2>
+          <p class="section-subtitle">
+            UnitMesh separates Identity, Payment, Platform, and Web into independently buildable repositories with strict per-service MySQL 8 databases. Click any component below to inspect its owned tables, REST contracts, and boundaries.
+          </p>
+        </div>
+
+        <div class="arch-selector-bar" role="tablist" aria-label="Select a UnitMesh service">
+          <button type="button" class="arch-pill-btn active" data-service-btn="payment" role="tab" aria-selected="true">Payment Service (:8082)</button>
+          <button type="button" class="arch-pill-btn" data-service-btn="identity" role="tab" aria-selected="false">Identity Service (:8081)</button>
+          <button type="button" class="arch-pill-btn" data-service-btn="platform" role="tab" aria-selected="false">Platform Service (:8083)</button>
+          <button type="button" class="arch-pill-btn" data-service-btn="web" role="tab" aria-selected="false">Next.js Web (:3000)</button>
+          <button type="button" class="arch-pill-btn" data-service-btn="outbox" role="tab" aria-selected="false">Outbox &amp; Webhooks</button>
+        </div>
+
+        <div class="arch-layout">
+          <div class="card arch-diagram-card">
+            <svg class="arch-svg" viewBox="0 0 760 470" role="img" aria-label="UnitMesh Service Architecture Diagram">
+              <defs>
+                <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+                </marker>
+                <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8"/>
+                </marker>
+                <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+                </marker>
+              </defs>
+
+              <!-- Gateway Bar -->
+              <rect x="20" y="16" width="720" height="44" rx="10" class="svg-db-box"/>
+              <text x="380" y="36" text-anchor="middle" class="svg-label">Browser / SDK / API Client &rarr; Nginx Reverse Proxy (unitmesh-compose)</text>
+              <text x="380" y="51" text-anchor="middle" class="svg-sublabel">Routes /api/v1/** &bull; /oauth2/** &bull; /.well-known/jwks.json &bull; / (Web)</text>
+
+              <!-- Proxy downward arrows -->
+              <line x1="105" y1="60" x2="105" y2="96" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+              <line x1="290" y1="60" x2="290" y2="96" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+              <line x1="475" y1="60" x2="475" y2="96" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+              <line x1="655" y1="60" x2="655" y2="96" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+              <!-- NODE: Next.js Web -->
+              <g class="svg-node" data-service="web" tabindex="0" role="button" aria-label="Inspect Next.js Web">
+                <rect x="20" y="102" width="166" height="92" rx="12" class="node-box"/>
+                <rect x="32" y="114" width="54" height="18" rx="5" fill="rgba(56,189,248,0.16)"/>
+                <text x="59" y="126" text-anchor="middle" fill="#38BDF8" class="svg-badge-text">:3000</text>
+                <text x="32" y="150" class="svg-label">UnitMesh Web</text>
+                <text x="32" y="166" class="svg-sublabel">Next.js + TypeScript</text>
+                <text x="32" y="182" class="svg-sublabel">User / Admin / Dev UI</text>
+              </g>
+
+              <!-- NODE: Identity Service -->
+              <g class="svg-node" data-service="identity" tabindex="0" role="button" aria-label="Inspect Identity Service">
+                <rect x="205" y="102" width="170" height="92" rx="12" class="node-box"/>
+                <rect x="217" y="114" width="54" height="18" rx="5" fill="rgba(99,102,241,0.18)"/>
+                <text x="244" y="126" text-anchor="middle" fill="#818CF8" class="svg-badge-text">:8081</text>
+                <text x="217" y="150" class="svg-label">Identity Service</text>
+                <text x="217" y="166" class="svg-sublabel">Auth &bull; RBAC &bull; OAuth2</text>
+                <text x="217" y="182" class="svg-sublabel">RS256 User JWKS</text>
+              </g>
+
+              <!-- NODE: Payment Service (default active) -->
+              <g class="svg-node active" data-service="payment" tabindex="0" role="button" aria-label="Inspect Payment Service">
+                <rect x="392" y="102" width="170" height="92" rx="12" class="node-box"/>
+                <rect x="404" y="114" width="54" height="18" rx="5" fill="rgba(16,185,129,0.18)"/>
+                <text x="431" y="126" text-anchor="middle" fill="#34D399" class="svg-badge-text">:8082</text>
+                <text x="404" y="150" class="svg-label">Payment Service</text>
+                <text x="404" y="166" class="svg-sublabel">Ledger &bull; Mint &bull; FX</text>
+                <text x="404" y="182" class="svg-sublabel">Atomic ACID Boundary</text>
+              </g>
+
+              <!-- NODE: Platform Service -->
+              <g class="svg-node" data-service="platform" tabindex="0" role="button" aria-label="Inspect Platform Service">
+                <rect x="578" y="102" width="162" height="92" rx="12" class="node-box"/>
+                <rect x="590" y="114" width="54" height="18" rx="5" fill="rgba(245,158,11,0.18)"/>
+                <text x="617" y="126" text-anchor="middle" fill="#FBBF24" class="svg-badge-text">:8083</text>
+                <text x="590" y="150" class="svg-label">Platform Service</text>
+                <text x="590" y="166" class="svg-sublabel">Projects &bull; API Keys</text>
+                <text x="590" y="182" class="svg-sublabel">Project JWKS &bull; Hooks</text>
+              </g>
+
+              <!-- JWKS Trust Links (Dashed Indigo) -->
+              <path d="M 392 132 C 384 132, 384 132, 379 132" stroke="#818CF8" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrowIndigo)"/>
+              <path d="M 655 194 L 655 224 L 290 224 L 290 198" stroke="#818CF8" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#arrowIndigo)"/>
+              <text x="470" y="218" text-anchor="middle" fill="#818CF8" class="svg-badge-text">JWKS Verification (User JWT &amp; Project JWT — Zero Shared Secrets)</text>
+              <path d="M 562 152 L 575 152" stroke="#818CF8" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrowIndigo)"/>
+
+              <!-- Isolated Databases Row -->
+              <line x1="252" y1="194" x2="252" y2="258" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+              <line x1="440" y1="194" x2="440" y2="258" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+              <line x1="636" y1="194" x2="636" y2="258" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+
+              <!-- Identity DB + Redis -->
+              <rect x="205" y="264" width="170" height="74" rx="10" class="svg-db-box"/>
+              <text x="218" y="286" class="svg-label">unitmesh_identity</text>
+              <text x="218" y="303" class="svg-sublabel">MySQL 8 (InnoDB)</text>
+              <text x="218" y="320" class="svg-sublabel">+ Identity Redis (Rate Limit)</text>
+
+              <!-- Payment DB + Redis -->
+              <rect x="392" y="264" width="170" height="74" rx="10" class="svg-db-box"/>
+              <text x="405" y="286" class="svg-label">unitmesh_payment</text>
+              <text x="405" y="303" class="svg-sublabel">MySQL 8 DECIMAL(38,18)</text>
+              <text x="405" y="320" class="svg-sublabel">+ Payment Redis (Rate Limit)</text>
+
+              <!-- Platform DB -->
+              <rect x="578" y="264" width="162" height="74" rx="10" class="svg-db-box"/>
+              <text x="591" y="286" class="svg-label">unitmesh_platform</text>
+              <text x="591" y="303" class="svg-sublabel">MySQL 8 (InnoDB)</text>
+              <text x="591" y="320" class="svg-sublabel">Keys, Deliveries, Logs</text>
+
+              <!-- Web Note Box -->
+              <rect x="20" y="264" width="166" height="74" rx="10" class="svg-db-box"/>
+              <text x="33" y="286" class="svg-label">No Direct DB Access</text>
+              <text x="33" y="303" class="svg-sublabel">Stateless Presentation</text>
+              <text x="33" y="320" class="svg-sublabel">Calls /api/v1/** only</text>
+
+              <!-- NODE: Transactional Outbox -> Webhooks -->
+              <g class="svg-node" data-service="outbox" tabindex="0" role="button" aria-label="Inspect Transactional Outbox and Webhook Delivery">
+                <rect x="20" y="376" width="720" height="76" rx="12" class="node-box"/>
+                <rect x="34" y="388" width="150" height="19" rx="5" fill="rgba(16,185,129,0.16)"/>
+                <text x="109" y="401" text-anchor="middle" fill="#34D399" class="svg-badge-text">TRANSACTIONAL OUTBOX</text>
+                <text x="34" y="424" class="svg-label">Post-Commit Outbox Relay &rarr; Platform Idempotent Consumer &rarr; HMAC-SHA256 External Webhooks</text>
+                <text x="34" y="441" class="svg-sublabel">POST /internal/v1/events/{eventType} &bull; X-UnitMesh-Signature over timestamp.eventId.rawBody &bull; 10x Exponential Backoff</text>
+              </g>
+
+              <!-- Outbox connectors -->
+              <path d="M 477 338 L 477 372" stroke="#10B981" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arrowEmerald)"/>
+              <path d="M 290 338 L 290 372" stroke="#10B981" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arrowEmerald)"/>
+              <path d="M 659 376 L 659 342" stroke="#10B981" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arrowEmerald)"/>
+            </svg>
+
+            <div class="arch-legend">
+              <span class="legend-item"><span class="legend-line solid"></span> Synchronous REST / DB</span>
+              <span class="legend-item"><span class="legend-line dashed"></span> RS256 JWKS Validation</span>
+              <span class="legend-item"><span class="legend-line outbox"></span> Transactional Outbox &rarr; Webhooks</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Inspector Panel -->
+          <aside id="archInspector" class="card arch-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DOUBLE-ENTRY LEDGER INTERACTIVE SIMULATOR -->
+    <section id="ledger-simulator" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Financial Data Integrity</div>
+          <h2 class="section-title">Double-Entry Ledger Interactive Simulator</h2>
+          <p class="section-subtitle">
+            Every balance change in UnitMesh flows through a single <code>LedgerPostingService</code> inside one atomic MySQL transaction. Test live postings below — powered by exact fixed-point integer arithmetic — and watch <code>ledger_entries</code>, <code>account_balances</code> projections, and per-currency invariants update in real time.
+          </p>
+        </div>
+
+        <div class="card sim-toolbar">
+          <div class="sim-actions">
+            <button type="button" class="sim-btn mint" data-sim-action="mint">
+              <span>+</span> Mint 10,000 USD
+            </button>
+            <button type="button" class="sim-btn transfer" data-sim-action="transfer">
+              <span>&rarr;</span> Transfer 2,500 USD
+            </button>
+            <button type="button" class="sim-btn convert" data-sim-action="convert">
+              <span>&#8644;</span> Convert 1,000 USD &rarr; EUR (FX_POSITION 4-leg)
+            </button>
+            <button type="button" class="sim-btn burn" data-sim-action="burn">
+              <span>&minus;</span> Burn 500 UMC
+            </button>
+          </div>
+          <button type="button" class="sim-btn reset" data-sim-action="reset">Reset Ledger</button>
+        </div>
+
+        <div id="simErrorToast" class="sim-error-toast" role="alert">
+          <span id="simErrorText"></span>
+          <button type="button" id="simErrorDismiss" class="copy-btn">Dismiss</button>
+        </div>
+
+        <!-- Live Invariant Bar -->
+        <div class="invariant-banner" aria-live="polite">
+          <div class="invariant-left">
+            <span aria-hidden="true">&#10003;</span>
+            <span>Ledger Invariant Verified: &Sigma; DEBIT == &Sigma; CREDIT (All Currencies)</span>
+          </div>
+          <div id="simInvariantChecks" class="invariant-checks"></div>
+        </div>
+
+        <div class="sim-grid">
+          <!-- Account Projections -->
+          <div class="card sim-panel">
+            <div class="sim-panel-header">
+              <h3><code>account_balances</code> Projections</h3>
+              <span class="meta-chip emerald mono">CHECK (&ge; 0)</span>
+            </div>
+            <div class="balance-group-label">User Accounts (Credit-Normal: Credits &minus; Debits)</div>
+            <div id="simUserBalances" class="balance-list"></div>
+
+            <div class="balance-group-label">System Ledger Accounts (Contra / Exempt from &ge; 0)</div>
+            <div id="simSystemBalances" class="balance-list"></div>
+          </div>
+
+          <!-- Immutable Journal -->
+          <div class="card sim-panel">
+            <div class="sim-panel-header">
+              <h3>Immutable Journal (<code>ledger_transactions</code> &amp; <code>ledger_entries</code>)</h3>
+              <span id="simTxCount" class="meta-chip cyan mono">0 POSTED</span>
+            </div>
+            <div id="simJournal" class="journal-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE API REFERENCE EXPLORER -->
+    <section id="api-reference" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Cross-Service Integration Contract v1.0.0</div>
+          <h2 class="section-title">Interactive API Reference Explorer</h2>
+          <p class="section-subtitle">
+            Browse all REST endpoints across Identity, Payment, and Platform services. Every endpoint returns the mandatory <code>{ success, data, meta, error }</code> envelope with monetary amounts serialized as plain decimal strings and UTC ISO-8601 timestamps.
+          </p>
+        </div>
+
+        <div class="api-controls">
+          <div class="api-tabs" role="tablist" aria-label="Filter endpoints by service">
+            <button type="button" class="filter-tab active" data-api-filter="all">All Services</button>
+            <button type="button" class="filter-tab" data-api-filter="identity">Identity :8081</button>
+            <button type="button" class="filter-tab" data-api-filter="payment">Payment :8082</button>
+            <button type="button" class="filter-tab" data-api-filter="platform">Platform :8083</button>
+            <button type="button" class="filter-tab" data-api-filter="admin">Admin</button>
+          </div>
+
+          <div class="api-search-group">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="apiSearchInput" type="search" class="search-input" placeholder="Search path, method, or summary..." aria-label="Search API endpoints">
+            </div>
+            <label class="checkbox-pill">
+              <input id="apiIdemOnly" type="checkbox">
+              <span>Idempotency-Key Only</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="api-stats-bar">
+          <span id="apiCountLabel" class="mono">Loading endpoints...</span>
+          <span>Click any endpoint to inspect request &amp; response envelopes</span>
+        </div>
+
+        <div id="apiList" class="api-list"></div>
+
+        <!-- Error Code Catalog -->
+        <div class="card error-catalog-card">
+          <h3>Standard Error Code Catalog (<code class="mono">SCREAMING_SNAKE_CASE</code>)</h3>
+          <p class="section-subtitle" style="font-size:0.86rem;">
+            Returned inside <code>error.code</code> with HTTP status, English <code>message</code>, and optional field-level <code>details</code>.
+          </p>
+          <div id="errorCodeGrid" class="error-code-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DEVELOPER PLATFORM, WEBHOOKS & OFFICIAL SDKS -->
+    <section id="sdks-webhooks" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Developer Platform &amp; Integrations</div>
+          <h2 class="section-title">Official SDKs &amp; HMAC-SHA256 Webhooks</h2>
+          <p class="section-subtitle">
+            Exchange project API keys for short-lived scoped Project JWTs (5 min TTL) validated against Platform JWKS — raw API secrets never touch the Payment Service. Subscribe to transactional outbox events with cryptographic signature verification.
+          </p>
+        </div>
+
+        <div class="sdk-layout">
+          <div>
+            <div class="code-tabs" role="tablist" aria-label="Code examples">
+              <button type="button" class="code-tab active" data-code-tab="curl">cURL</button>
+              <button type="button" class="code-tab" data-code-tab="ts">TypeScript SDK (@unitmesh/sdk)</button>
+              <button type="button" class="code-tab" data-code-tab="java">Java 21 SDK</button>
+              <button type="button" class="code-tab" data-code-tab="webhook">Webhook Verification</button>
+            </div>
+
+            <!-- Panel: cURL -->
+            <div class="code-panel active" data-code-panel="curl">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>1. Exchange API Key &rarr; Project JWT &amp; 2. Post Idempotent Transfer</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-curl">Copy</button>
+                </div>
+                <pre id="code-curl"><code># 1. Exchange raw project API key for a 5-minute scoped Project JWT (Platform :8083)
+TOKEN=$(curl -sS -X POST http://localhost/api/v1/auth/api-key/token \
+  -H "X-API-Key: um_live_9f8a2b_YOUR_SECRET_SHOWN_ONCE" \
+  -H "X-Request-Id: 11111111-2222-4333-8444-555555555555" \
+  | jq -r '.data.accessToken')
+
+# 2. Execute atomic same-currency transfer (Payment :8082 validates Platform JWKS)
+curl -sS -X POST http://localhost/api/v1/transfers \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-payout-2026-00042" \
+  -H "X-Request-Id: 22222222-3333-4444-8555-666666666666" \
+  -d '{
+    "fromAccountId": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+    "toAccountNumber": "UM9104827364",
+    "amount": "2500.00",
+    "currency": "USD",
+    "description": "Season tournament virtual reward"
+  }'</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel: TypeScript SDK -->
+            <div class="code-panel" data-code-panel="ts">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>npm install @unitmesh/sdk &bull; TypeScript / Node 20+</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-ts">Copy</button>
+                </div>
+                <pre id="code-ts"><code>import { UnitMeshClient, verifyWebhookSignature } from "@unitmesh/sdk";
+
+const client = new UnitMeshClient({
+  baseUrl: "http://localhost",
+  apiKey: process.env.UNITMESH_API_KEY!, // auto-exchanged for short-lived Project JWT
+});
+
+// Create an application-scoped USD account for your project
+const account = await client.accounts.create({
+  currencyCode: "USD",
+  accountName: "Game Treasury Pool",
+});
+
+// Execute an idempotent virtual transfer (amounts are always plain decimal strings)
+const transfer = await client.transfers.create(
+  {
+    fromAccountId: account.data.id,
+    toAccountNumber: "UM9104827364",
+    amount: "2500.00",
+    currency: "USD",
+    description: "Player quest reward",
+  },
+  { idempotencyKey: "quest-reward-88412" }
+);
+
+console.log(transfer.data.reference, transfer.data.status); // TXN-... POSTED
+
+// Verify incoming webhook payload in Express / Next.js Route Handler
+const isValid = verifyWebhookSignature({
+  rawBody,
+  signature: req.headers["x-unitmesh-signature"] as string,
+  timestamp: req.headers["x-unitmesh-timestamp"] as string,
+  eventId: req.headers["x-unitmesh-event-id"] as string,
+  secret: process.env.UNITMESH_WEBHOOK_SECRET!,
+  toleranceSeconds: 300,
+});</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel: Java 21 SDK -->
+            <div class="code-panel" data-code-panel="java">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>io.unitmesh:unitmesh-sdk:1.0.0 &bull; Java 21 LTS</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-java">Copy</button>
+                </div>
+                <pre id="code-java"><code>import io.unitmesh.sdk.UnitMeshClient;
+import io.unitmesh.sdk.model.TransferRequest;
+import io.unitmesh.sdk.model.ApiEnvelope;
+import io.unitmesh.sdk.model.TransactionDto;
+import io.unitmesh.sdk.webhook.WebhookVerifier;
+import java.math.BigDecimal;
+import java.time.Duration;
+
+UnitMeshClient client = UnitMeshClient.builder()
+    .baseUrl("http://localhost")
+    .apiKey(System.getenv("UNITMESH_API_KEY"))
+    .build();
+
+TransferRequest request = TransferRequest.builder()
+    .fromAccountId("a1b2c3d4-e5f6-4789-a012-3456789abcde")
+    .toAccountNumber("UM9104827364")
+    .amount(new BigDecimal("2500.00")) // serialized as plain JSON string "2500.00"
+    .currency("USD")
+    .description("Virtual escrow release")
+    .build();
+
+ApiEnvelope&lt;TransactionDto&gt; res = client.transfers()
+    .create(request, "escrow-release-2026-0091");
+
+// Verify incoming HMAC-SHA256 webhook signature (timestamp.eventId.rawBody)
+boolean verified = WebhookVerifier.verify(
+    rawBody,
+    signatureHeader,
+    timestampHeader,
+    eventIdHeader,
+    System.getenv("UNITMESH_WEBHOOK_SECRET"),
+    Duration.ofMinutes(5)
+);</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel: Raw HMAC-SHA256 Verification -->
+            <div class="code-panel" data-code-panel="webhook">
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>HMAC-SHA256 over "timestamp.eventId.rawBody" (Constant-Time)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-webhook">Copy</button>
+                </div>
+                <pre id="code-webhook"><code>import crypto from "node:crypto";
+
+export function verifyUnitMeshWebhook(
+  rawBody: string,
+  headers: Record&lt;string, string | undefined&gt;,
+  webhookSecret: string,
+  maxSkewSeconds = 300
+): boolean {
+  const signature = headers["x-unitmesh-signature"];
+  const timestamp = headers["x-unitmesh-timestamp"];
+  const eventId   = headers["x-unitmesh-event-id"];
+
+  if (!signature || !timestamp || !eventId) return false;
+
+  // 1. Replay-window check (UTC epoch seconds or ISO-8601)
+  const sentEpoch = /^\d+$/.test(timestamp)
+    ? Number(timestamp)
+    : Math.floor(Date.parse(timestamp) / 1000);
+  if (Math.abs(Math.floor(Date.now() / 1000) - sentEpoch) &gt; maxSkewSeconds) {
+    return false;
+  }
+
+  // 2. Signed payload format: "${timestamp}.${eventId}.${rawBody}"
+  const signedPayload = `${timestamp}.${eventId}.${rawBody}`;
+  const expectedHex = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(signedPayload, "utf8")
+    .digest("hex");
+
+  const providedHex = signature.replace(/^sha256=/, "");
+  const a = Buffer.from(expectedHex, "hex");
+  const b = Buffer.from(providedHex, "hex");
+  return a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Webhook Specification Card -->
+          <aside class="card webhook-info-card">
+            <h3>Webhook Delivery Contract</h3>
+            <ul class="webhook-header-list">
+              <li>
+                <code>X-UnitMesh-Signature</code>
+                HMAC-SHA256 hex digest over <code>timestamp.eventId.rawBody</code>.
+              </li>
+              <li>
+                <code>X-UnitMesh-Timestamp</code>
+                Delivery timestamp for replay-window enforcement.
+              </li>
+              <li>
+                <code>X-UnitMesh-Event-Id</code>
+                Globally unique event UUID for consumer deduplication.
+              </li>
+            </ul>
+
+            <div class="inspector-block">
+              <h4>Subscribed Event Types</h4>
+              <div class="tag-list">
+                <span class="table-tag">account.created</span>
+                <span class="table-tag">account.updated</span>
+                <span class="table-tag">balance.minted</span>
+                <span class="table-tag">transfer.completed</span>
+                <span class="table-tag">transfer.failed</span>
+                <span class="table-tag">currency.created</span>
+                <span class="table-tag">currency.rate.updated</span>
+              </div>
+            </div>
+
+            <div class="inspector-block">
+              <h4>Retry &amp; Dead-Letter Policy</h4>
+              <p class="section-subtitle" style="font-size:0.84rem;">
+                Exponential backoff schedule: <code>1m &rarr; 5m &rarr; 30m &rarr; 2h &rarr; 12h</code>, up to <strong>10 attempts</strong> before dead-lettering for manual inspection &amp; retry via Platform API.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SELF-HOSTING WITH DOCKER COMPOSE -->
+    <section id="self-hosting" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Self-Hosting &amp; Runtime Contract</div>
+          <h2 class="section-title">Deploy Locally with Docker Compose</h2>
+          <p class="section-subtitle">
+            Spin up the entire UnitMesh network — Identity, Payment, Platform, Next.js Web, Nginx Reverse Proxy, MySQL 8 (with three isolated schemas), Redis, and Mailpit — in under two minutes.
+          </p>
+        </div>
+
+        <div class="deploy-grid">
+          <div class="step-list">
+            <div class="card step-card">
+              <h3><span class="step-num">1</span>Clone <code>unitmesh-compose</code> &amp; configure environment</h3>
+              <p>Copy the example environment file and review your JWT signing keys, internal service token, and bootstrap admin variables.</p>
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>bash</span>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-quickstart">Copy</button>
+                </div>
+                <pre id="cmd-quickstart"><code>git clone https://github.com/unitmesh/unitmesh-compose.git
+cd unitmesh-compose
+cp .env.example .env
+docker compose up -d</code></pre>
+              </div>
+            </div>
+
+            <div class="card step-card">
+              <h3><span class="step-num">2</span>Verify health probes &amp; seeded currencies</h3>
+              <p>Dev Liquibase context seeds <code>USD</code> (base currency), <code>EUR</code>, <code>GBP</code>, <code>JPY</code>, <code>VND</code>, and <code>UMC</code> with initial exchange rates and safe finite minting limits.</p>
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Health &amp; Discovery</span>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-verify">Copy</button>
+                </div>
+                <pre id="cmd-verify"><code># Check reverse proxy &amp; JWKS endpoints
+curl -s http://localhost/.well-known/jwks.json | jq '.keys[0].kid'
+curl -s http://localhost/platform/.well-known/jwks.json | jq '.keys[0].kid'
+
+# Open Web Dashboard &amp; Mailpit Inbox
+# Dashboard: http://localhost (or http://localhost:3000)
+# Mailpit:   http://localhost:8025</code></pre>
+              </div>
+            </div>
+
+            <div class="callout-box">
+              <h4>OCI Images &amp; Bring-Your-Own Orchestrator (Kubernetes / ArgoCD)</h4>
+              <p>
+                UnitMesh ships <strong>source code, versioned OCI container images, and Docker Compose</strong> for local evaluation and simple self-hosting. Kubernetes manifests, Helm charts, Kustomize overlays, and ArgoCD GitOps configs are intentionally excluded — operators author their own orchestrator config directly from each image's documented ports, environment variables, Actuator liveness/readiness probes, and optional <code>SPRING_LIQUIBASE_ENABLED=false</code> pre-deployment migration mode.
+              </p>
+            </div>
+          </div>
+
+          <div class="step-list">
+            <div class="card table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Port</th>
+                    <th>Database</th>
+                    <th>OCI Image (v1.0.0)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Identity</strong></td>
+                    <td class="mono">8081</td>
+                    <td class="mono">unitmesh_identity</td>
+                    <td class="mono">ghcr.io/unitmesh/unitmesh-identity-service:1.0.0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Payment</strong></td>
+                    <td class="mono">8082</td>
+                    <td class="mono">unitmesh_payment</td>
+                    <td class="mono">ghcr.io/unitmesh/unitmesh-payment-service:1.0.0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Platform</strong></td>
+                    <td class="mono">8083</td>
+                    <td class="mono">unitmesh_platform</td>
+                    <td class="mono">ghcr.io/unitmesh/unitmesh-platform-service:1.0.0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Web</strong></td>
+                    <td class="mono">3000</td>
+                    <td class="mono">N/A (Stateless)</td>
+                    <td class="mono">ghcr.io/unitmesh/unitmesh-web:1.0.0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nginx Reverse Proxy Route</th>
+                    <th>Upstream Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">/api/v1/auth/api-key/**, /api/v1/projects/**, /platform/.well-known/jwks.json</td>
+                    <td class="mono">unitmesh-platform-service:8083</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">/api/v1/auth/**, /api/v1/users/**, /oauth2/**, /.well-known/jwks.json</td>
+                    <td class="mono">unitmesh-identity-service:8081</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">/api/v1/accounts/**, /currencies/**, /mint/**, /burn/**, /transfers/**, /conversions/**, /transactions/**</td>
+                    <td class="mono">unitmesh-payment-service:8082</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">/</td>
+                    <td class="mono">unitmesh-web:3000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: REPOSITORY ECOSYSTEM GRID -->
+    <section id="ecosystem" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Multi-Repository Architecture</div>
+          <h2 class="section-title">UnitMesh Repository Ecosystem</h2>
+          <p class="section-subtitle">
+            Every service, frontend, local runtime, and official SDK is versioned and released independently under the UnitMesh GitHub organization.
+          </p>
+        </div>
+
+        <div class="repo-grid">
+          <a href="https://github.com/unitmesh/unitmesh-identity-service" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-identity-service</span>
+                <span class="repo-port">:8081</span>
+              </div>
+              <p class="repo-desc">Global user identities, Argon2id/BCrypt auth, rotating refresh tokens with reuse detection, RBAC, Spring Authorization Server (OAuth2 + PKCE), and RS256 JWKS publication.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Java 21</span>
+              <span class="repo-tag">Spring Boot 3</span>
+              <span class="repo-tag">OAuth2 SAS</span>
+              <span class="repo-tag">MySQL 8</span>
+              <span class="repo-tag">Redis</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-payment-service" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-payment-service</span>
+                <span class="repo-port">:8082</span>
+              </div>
+              <p class="repo-desc">Atomic ACID financial core: personal &amp; application accounts, system &amp; custom currencies, versioned FX rates, double-entry ledger, minting policies, transfers, 4-leg conversions, burn, and reversals.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Java 21</span>
+              <span class="repo-tag">Double-Entry Ledger</span>
+              <span class="repo-tag">DECIMAL(38,18)</span>
+              <span class="repo-tag">MySQL 8</span>
+              <span class="repo-tag">Liquibase</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-platform-service" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-platform-service</span>
+                <span class="repo-port">:8083</span>
+              </div>
+              <p class="repo-desc">Developer platform: projects, scoped API keys exchanged for 5-minute RS256 Project JWTs, HMAC-SHA256 webhook delivery with exponential backoff &amp; retries, and request logs.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Java 21</span>
+              <span class="repo-tag">Spring Boot 3</span>
+              <span class="repo-tag">Project JWKS</span>
+              <span class="repo-tag">Webhooks</span>
+              <span class="repo-tag">MySQL 8</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-web" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-web</span>
+                <span class="repo-port">:3000</span>
+              </div>
+              <p class="repo-desc">Responsive fintech dashboard providing User Banking (Overview, Accounts, Mint, Transfer, Conversions, Currencies), Developer Portal, and Admin Console interfaces.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Next.js</span>
+              <span class="repo-tag">TypeScript</span>
+              <span class="repo-tag">Tailwind CSS</span>
+              <span class="repo-tag">Stateless UI</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-compose" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-compose</span>
+                <span class="repo-port">:80</span>
+              </div>
+              <p class="repo-desc">Turnkey local composition &amp; self-hosting runtime bundling released OCI images, Nginx reverse proxy routing, MySQL 8 multi-schema init, Redis, Mailpit, and compatibility matrix.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Docker Compose</span>
+              <span class="repo-tag">Nginx</span>
+              <span class="repo-tag">MySQL 8</span>
+              <span class="repo-tag">Mailpit</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-sdk-ts" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-sdk-ts</span>
+                <span class="repo-port">npm</span>
+              </div>
+              <p class="repo-desc">Official TypeScript / JavaScript SDK (<code>@unitmesh/sdk</code>) with automatic Project JWT caching, typed envelopes, idempotency helpers, and constant-time HMAC-SHA256 webhook verification.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">TypeScript</span>
+              <span class="repo-tag">ESM &amp; CJS</span>
+              <span class="repo-tag">Fetch API</span>
+              <span class="repo-tag">HMAC Verifier</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/unitmesh/unitmesh-sdk-java" target="_blank" rel="noopener noreferrer" class="repo-card">
+            <div>
+              <div class="repo-card-top">
+                <span class="repo-name">unitmesh-sdk-java</span>
+                <span class="repo-port">Maven</span>
+              </div>
+              <p class="repo-desc">Official Java 21 SDK (<code>io.unitmesh:unitmesh-sdk</code>) built on <code>java.net.http.HttpClient</code> with <code>BigDecimal</code> exact serialization, fluent builders, and <code>WebhookVerifier</code>.</p>
+            </div>
+            <div class="repo-tags">
+              <span class="repo-tag">Java 21</span>
+              <span class="repo-tag">BigDecimal</span>
+              <span class="repo-tag">Jackson</span>
+              <span class="repo-tag">Maven</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-banner" role="note">
+        <h3>Important Virtual Units Disclaimer</h3>
+        <p>
+          All balances, currencies (including system currencies such as USD, EUR, UMC and user-defined currencies), minting operations, and transfers on UnitMesh represent <strong>non-redeemable virtual units only</strong>. They have no real-world monetary value, cannot be redeemed for real money, and do not represent claims against real assets. Exchange rates are internal accounting references only.
+        </p>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="#top" class="brand" style="margin-bottom:10px;">
+            <img src="favicon.svg" alt="" width="26" height="26">
+            <span>UnitMesh</span>
+          </a>
+          <p class="section-subtitle" style="font-size:0.84rem;max-width:300px;">
+            Open-source global virtual banking &amp; payment infrastructure engineered for financial-grade ledger integrity.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Core Services</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/unitmesh/unitmesh-identity-service" target="_blank" rel="noopener noreferrer">unitmesh-identity-service</a></li>
+            <li><a href="https://github.com/unitmesh/unitmesh-payment-service" target="_blank" rel="noopener noreferrer">unitmesh-payment-service</a></li>
+            <li><a href="https://github.com/unitmesh/unitmesh-platform-service" target="_blank" rel="noopener noreferrer">unitmesh-platform-service</a></li>
+            <li><a href="https://github.com/unitmesh/unitmesh-web" target="_blank" rel="noopener noreferrer">unitmesh-web</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Runtime &amp; SDKs</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/unitmesh/unitmesh-compose" target="_blank" rel="noopener noreferrer">unitmesh-compose</a></li>
+            <li><a href="https://github.com/unitmesh/unitmesh-sdk-ts" target="_blank" rel="noopener noreferrer">unitmesh-sdk-ts</a></li>
+            <li><a href="https://github.com/unitmesh/unitmesh-sdk-java" target="_blank" rel="noopener noreferrer">unitmesh-sdk-java</a></li>
+            <li><a href="https://github.com/unitmesh" target="_blank" rel="noopener noreferrer">GitHub Organization</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul class="footer-links">
+            <li><a href="#architecture">Architecture Blueprint</a></li>
+            <li><a href="#ledger-simulator">Double-Entry Simulator</a></li>
+            <li><a href="#api-reference">API Reference v1.0.0</a></li>
+            <li><a href="#sdks-webhooks">Webhooks &amp; SDKs</a></li>
+            <li><a href="#self-hosting">Docker Compose Quickstart</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 UnitMesh Contributors &bull; Released under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.</span>
+        <span class="mono">Contract v1.0.0 &bull; Java 21 &bull; Spring Boot 3 &bull; MySQL 8</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

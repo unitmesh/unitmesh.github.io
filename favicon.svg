@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="um-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#131F38"/>
+    </linearGradient>
+    <linearGradient id="um-accent" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#um-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="url(#um-accent)" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Architectural mesh lines -->
+  <path d="M18 20L32 12L46 20V36L32 44L18 36V20Z" stroke="url(#um-accent)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M18 20L32 28L46 20" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 28V44" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 46L32 52L42 46" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Nodes -->
+  <circle cx="32" cy="12" r="3" fill="#38BDF8"/>
+  <circle cx="18" cy="20" r="2.75" fill="#6366F1"/>
+  <circle cx="46" cy="20" r="2.75" fill="#38BDF8"/>
+  <circle cx="32" cy="28" r="3.25" fill="#FFFFFF"/>
+  <circle cx="32" cy="44" r="3" fill="#10B981"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "UnitMesh — Global Virtual Banking & Open Payment Infrastructure",
+  "short_name": "UnitMesh",
+  "description": "Open-source virtual banking infrastructure with global identities, immutable MySQL 8 double-entry ledger, custom currencies, OAuth2, and HMAC-signed webhooks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B14",
+  "theme_color": "#0B1220",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
